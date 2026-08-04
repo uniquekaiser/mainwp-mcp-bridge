@@ -78,14 +78,32 @@ jobs:
           echo "WP_API_PASSWORD=$APP_PASSWORD" >> "$GITHUB_ENV"
       - name: Verify dependency, server, route, and live tool discovery
         run: wp eval-file "$GITHUB_WORKSPACE/tests/wp-integration-probe.php" --path=/tmp/wp
-      - name: Start WordPress and run JSON-RPC smoke test
+      - name: Start WordPress on Apache and run JSON-RPC smoke test
         shell: bash
         env:
           MCP_ENDPOINT: http://127.0.0.1:8888/?rest_route=/mcp/mainwp
           WP_API_USERNAME: admin
         run: |
-          php -S 127.0.0.1:8888 -t /tmp/wp >/tmp/wordpress.log 2>&1 &
-          for i in {1..30}; do curl -fsS http://127.0.0.1:8888/wp-json/ >/dev/null && break; sleep 1; done
+          wp config set DB_HOST host.docker.internal:3306 --path=/tmp/wp
+          docker run --detach --name mainwp-mcp-http \
+            --add-host=host.docker.internal:host-gateway \
+            --publish 8888:80 \
+            --volume /tmp/wp:/var/www/html \
+            wordpress:php8.2-apache
+          for i in {1..60}; do
+            if curl -fsS http://127.0.0.1:8888/wp-json/ >/dev/null; then
+              break
+            fi
+            if [ "$i" -eq 60 ]; then
+              echo 'WordPress Apache container did not become ready.' >&2
+              exit 1
+            fi
+            sleep 1
+          done
           node tests/mcp-smoke.mjs
-      - if: failure()
-        run: if [ -f /tmp/wordpress.log ]; then cat /tmp/wordpress.log; fi
+      - name: Collect web server log and stop container
+        if: always()
+        shell: bash
+        run: |
+          docker logs mainwp-mcp-http || true
+          docker rm --force mainwp-mcp-http || true
