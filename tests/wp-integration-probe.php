@@ -5,8 +5,6 @@
  * @package MainWPMCPBridge
  */
 
-declare( strict_types=1 );
-
 $status  = \MainWP\MCP\Bridge\Dependencies::status();
 $tools   = \MainWP\MCP\Bridge\Tool_Factory::build( \MainWP\MCP\Bridge\Settings::get() );
 $adapter = \WP\MCP\Core\McpAdapter::instance();

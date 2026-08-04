@@ -88,4 +88,4 @@ jobs:
           for i in {1..30}; do curl -fsS http://127.0.0.1:8888/wp-json/ >/dev/null && break; sleep 1; done
           node tests/mcp-smoke.mjs
       - if: failure()
-        run: cat /tmp/wordpress.log
+        run: if [ -f /tmp/wordpress.log ]; then cat /tmp/wordpress.log; fi
