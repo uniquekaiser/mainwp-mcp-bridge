@@ -22,7 +22,10 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
           tools: composer:v2
-      - run: composer install --no-interaction --prefer-dist
+      - if: matrix.php != '7.4'
+        run: composer install --no-interaction --prefer-dist
+      - if: matrix.php == '7.4'
+        run: composer update --no-interaction --prefer-dist --prefer-lowest
       - run: composer test:unit
 
   quality:
@@ -42,7 +45,9 @@ jobs:
       - run: composer analyse
       - run: node tests/contract-test.mjs
       - id: package
-        run: echo "version=$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
+        shell: bash
+        run: |
+          node -e "process.stdout.write('version=' + require('./package.json').version + '\n')" >> "$GITHUB_OUTPUT"
       - run: node tools/build-dist.mjs
       - run: python tools/inspect-dist.py "dist/mainwp-mcp-bridge-${{ steps.package.outputs.version }}.zip"
       - name: Inspect distribution
@@ -63,7 +68,9 @@ jobs:
         with:
           node-version: '24'
       - id: package
-        run: echo "version=$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
+        shell: bash
+        run: |
+          node -e "process.stdout.write('version=' + require('./package.json').version + '\n')" >> "$GITHUB_OUTPUT"
       - run: node tools/build-dist.mjs
       - run: mkdir plugin-check-build && unzip -q "dist/mainwp-mcp-bridge-${{ steps.package.outputs.version }}.zip" -d plugin-check-build
       - uses: wordpress/plugin-check-action@v1
