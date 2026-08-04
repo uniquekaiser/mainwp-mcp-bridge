@@ -91,7 +91,7 @@ jobs:
             --volume /tmp/wp:/var/www/html \
             wordpress:php8.2-apache
           for i in {1..60}; do
-            if curl -fsS http://127.0.0.1:8888/wp-json/ >/dev/null; then
+            if curl -fsS 'http://127.0.0.1:8888/?rest_route=/' >/dev/null; then
               break
             fi
             if [ "$i" -eq 60 ]; then
