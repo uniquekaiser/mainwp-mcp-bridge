@@ -2,7 +2,7 @@
 Contributors: synergetic
 Tags: mainwp, mcp, ai, automation, abilities-api
 Requires at least: 6.9
-Tested up to: 7.0.2
+Tested up to: 7.0
 Requires PHP: 7.4
 Stable tag: 0.2.0
 License: GPLv3 or later

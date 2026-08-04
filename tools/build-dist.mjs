@@ -23,7 +23,6 @@ const include = [
   'README.md',
   'readme.txt',
   'LICENSE.txt',
-  'THIRD-PARTY-NOTICES.md',
 ];
 
 const copy = relative => {

@@ -10,7 +10,7 @@
 $expected = getenv( 'EXPECTED_UPDATE_VERSION' );
 $expected_tested = getenv( 'EXPECTED_TESTED_WP' );
 if ( ! is_string( $expected_tested ) || '' === $expected_tested ) {
-	$expected_tested = '7.0.2';
+	$expected_tested = '7.0';
 }
 $checker  = \MainWP\MCP\Bridge\GitHub_Updater::checker();
 $info     = is_object( $checker ) && method_exists( $checker, 'requestInfo' ) ? $checker->requestInfo() : null;

@@ -33,7 +33,6 @@ invalid_vendor_entries = [
 required_entries = [
     "mainwp-mcp-bridge/vendor/yahnis-elsts/plugin-update-checker/plugin-update-checker.php",
     "mainwp-mcp-bridge/vendor/yahnis-elsts/plugin-update-checker/license.txt",
-    "mainwp-mcp-bridge/THIRD-PARTY-NOTICES.md",
 ]
 missing_required_entries = [name for name in required_entries if name not in names]
 
