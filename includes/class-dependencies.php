@@ -10,7 +10,7 @@ declare( strict_types=1 );
 namespace MainWP\MCP\Bridge;
 
 final class Dependencies {
-	public const MIN_MAINWP  = '6.0.0';
+	public const MIN_MAINWP  = '6.0';
 	public const MIN_ADAPTER = '0.5.0';
 
 	/** @return array<string, mixed> */

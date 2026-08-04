@@ -15,6 +15,7 @@ final class DependenciesTest extends TestCase {
 	}
 
 	public function test_version_and_api_matrix(): void {
+		self::assertTrue( Dependencies::requirements( '6.9', '7.4', '6.0', true, '0.5.0' )['ready'] );
 		self::assertTrue( Dependencies::requirements( '6.9', '7.4', '6.0.0', true, '0.5.0' )['ready'] );
 		self::assertFalse( Dependencies::requirements( '6.8', '7.4', '6.0.0', true, '0.5.0' )['ready'] );
 		self::assertFalse( Dependencies::requirements( '6.9', '7.3', '6.0.0', true, '0.5.0' )['ready'] );

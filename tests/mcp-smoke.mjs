@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import http from 'node:http';
+import https from 'node:https';
 
 const endpoint = process.env.MCP_ENDPOINT;
 const username = process.env.WP_API_USERNAME;
@@ -9,20 +11,47 @@ let id = 0;
 let session = '';
 const authorization = `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`;
 
-async function rpc(method, params = {}) {
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      Authorization: authorization,
-      Accept: 'application/json, text/event-stream',
-      'Content-Type': 'application/json',
-      Connection: 'close',
-      ...(session ? { 'Mcp-Session-Id': session } : {}),
-    },
-    body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }),
+function post(body, authenticated = true, extraHeaders = {}) {
+  const target = new URL(endpoint);
+  const transport = target.protocol === 'https:' ? https : http;
+  const payload = JSON.stringify(body);
+
+  return new Promise((resolve, reject) => {
+    const request = transport.request(target, {
+      method: 'POST',
+      agent: false,
+      headers: {
+        Accept: 'application/json, text/event-stream',
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(payload),
+        Connection: 'close',
+        ...(authenticated ? { Authorization: authorization } : {}),
+        ...extraHeaders,
+      },
+    }, response => {
+      const chunks = [];
+      response.on('data', chunk => chunks.push(chunk));
+      response.on('end', () => resolve({
+        status: response.statusCode ?? 0,
+        ok: (response.statusCode ?? 0) >= 200 && (response.statusCode ?? 0) < 300,
+        headers: response.headers,
+        text: Buffer.concat(chunks).toString('utf8'),
+      }));
+    });
+    request.on('error', reject);
+    request.end(payload);
   });
-  session ||= response.headers.get('Mcp-Session-Id') ?? '';
-  const text = await response.text();
+}
+
+async function rpc(method, params = {}) {
+  const response = await post(
+    { jsonrpc: '2.0', id: ++id, method, params },
+    true,
+    session ? { 'Mcp-Session-Id': session } : {},
+  );
+  const sessionHeader = response.headers['mcp-session-id'];
+  session ||= Array.isArray(sessionHeader) ? sessionHeader[0] : (sessionHeader ?? '');
+  const text = response.text;
   assert.ok(response.ok, `${method} returned HTTP ${response.status}: ${text}`);
   const payload = text.startsWith('event:')
     ? JSON.parse(text.split('\n').find(line => line.startsWith('data:'))?.slice(5) ?? '{}')
@@ -56,11 +85,7 @@ assert.ok(prompt.messages[0].content.text.includes('maintenance'));
 const listSites = await rpc('tools/call', { name: 'list_sites_v1', arguments: {} });
 assert.equal(listSites.isError ?? false, false);
 
-const anonymous = await fetch(endpoint, {
-  method: 'POST',
-  headers: { Accept: 'application/json', 'Content-Type': 'application/json', Connection: 'close' },
-  body: JSON.stringify({ jsonrpc: '2.0', id: 999, method: 'tools/list', params: {} }),
-});
+const anonymous = await post({ jsonrpc: '2.0', id: 999, method: 'tools/list', params: {} }, false);
 assert.ok([401, 403].includes(anonymous.status), `Anonymous request unexpectedly returned ${anonymous.status}`);
 
 console.log(JSON.stringify({ protocol: initialize.protocolVersion, tools: tools.tools.length, resources: resources.resources.length, prompts: prompts.prompts.length, safe_read: 'list_sites_v1', anonymous_status: anonymous.status }, null, 2));
