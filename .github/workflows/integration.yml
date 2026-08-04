@@ -1,0 +1,88 @@
+name: WordPress MCP integration
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'mainwp-mcp-plugin.php'
+      - 'includes/**'
+      - 'generated/**'
+      - 'tests/mcp-smoke.mjs'
+      - '.github/workflows/integration.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  rest-mcp:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - wordpress: '6.9'
+            mainwp: '6.0'
+          - wordpress: 'latest'
+            mainwp: 'latest'
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          extensions: mysqli
+          tools: composer:v2, wp-cli
+      - name: Install WordPress
+        shell: bash
+        run: |
+          mkdir -p /tmp/wp
+          wp core download --path=/tmp/wp --version='${{ matrix.wordpress }}' --force
+          wp config create --path=/tmp/wp --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --skip-check
+          wp config set WP_ENVIRONMENT_TYPE local --path=/tmp/wp
+          wp core install --path=/tmp/wp --url=http://127.0.0.1:8888 --title='MainWP MCP Test' --admin_user=admin --admin_password='test-password-not-a-secret' --admin_email=admin@example.test
+      - name: Install MainWP and MCP Adapter
+        shell: bash
+        run: |
+          if [ '${{ matrix.mainwp }}' = 'latest' ]; then
+            wp plugin install mainwp --path=/tmp/wp --activate
+          else
+            wp plugin install "https://downloads.wordpress.org/plugin/mainwp.${{ matrix.mainwp }}.zip" --path=/tmp/wp --activate
+          fi
+          git clone --depth 1 --branch v0.5.0 https://github.com/WordPress/mcp-adapter.git /tmp/wp/wp-content/plugins/mcp-adapter
+          composer install --working-dir=/tmp/wp/wp-content/plugins/mcp-adapter --no-dev --no-interaction --prefer-dist
+          wp plugin activate mcp-adapter --path=/tmp/wp
+      - name: Install bridge and create Application Password
+        shell: bash
+        run: |
+          cp -R "$GITHUB_WORKSPACE" /tmp/wp/wp-content/plugins/mainwp-mcp-bridge
+          rm -rf /tmp/wp/wp-content/plugins/mainwp-mcp-bridge/vendor /tmp/wp/wp-content/plugins/mainwp-mcp-bridge/dist
+          wp plugin activate mainwp-mcp-bridge --path=/tmp/wp
+          APP_PASSWORD=$(wp user application-password create admin ci-smoke --path=/tmp/wp --porcelain)
+          echo "WP_API_PASSWORD=$APP_PASSWORD" >> "$GITHUB_ENV"
+      - name: Start WordPress and run JSON-RPC smoke test
+        shell: bash
+        env:
+          MCP_ENDPOINT: http://127.0.0.1:8888/wp-json/mcp/mainwp
+          WP_API_USERNAME: admin
+        run: |
+          php -S 127.0.0.1:8888 -t /tmp/wp >/tmp/wordpress.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8888/wp-json/ >/dev/null && break; sleep 1; done
+          node tests/mcp-smoke.mjs
+      - if: failure()
+        run: cat /tmp/wordpress.log

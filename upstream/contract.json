@@ -1,0 +1,268 @@
+{
+  "format_version": 1,
+  "upstream": {
+    "package": "@mainwp/mcp",
+    "version": "1.1.0",
+    "repository": "mainwp/mainwp-mcp",
+    "source_sha256": "777D019A0CB89FC2F3D80F29FCD227F827C1E4D312D2F4767ECE14AF42450F8E",
+    "source_file_count": 39,
+    "provenance": {
+      "kind": "zip",
+      "input": "mainwp-mcp-1.1.0.zip",
+      "zip_sha256": "3D50AF6F8B099DA0635D8B3C09BD2B3FCFA783E5338083334DE360353445F29E"
+    }
+  },
+  "settings": {
+    "schema_sha256": "67052F0AAA72D3C4AB3134E58820F80192CA50C3080AE5CC605DBF8625C87319",
+    "defaults": {
+      "skipSslVerify": false,
+      "allowHttp": false,
+      "safeMode": false,
+      "requireUserConfirmation": true,
+      "rateLimit": 60,
+      "requestTimeout": 30000,
+      "maxResponseSize": 10485760,
+      "maxSessionData": 52428800,
+      "schemaVerbosity": "standard",
+      "responseFormat": "compact",
+      "abilityNamespaces": [
+        "mainwp"
+      ],
+      "retryEnabled": true,
+      "maxRetries": 2,
+      "retryBaseDelay": 1000,
+      "retryMaxDelay": 2000
+    },
+    "bridge_defaults": {
+      "enabled": true,
+      "safe_mode": false,
+      "require_confirmation": true,
+      "schema_verbosity": "standard",
+      "ability_namespaces": [
+        "mainwp"
+      ],
+      "allowed_tools": [],
+      "blocked_tools": [],
+      "rate_limit_per_minute": 60
+    },
+    "intentionally_inapplicable": [
+      "dashboardUrl",
+      "username",
+      "appPassword",
+      "apiToken",
+      "skipSslVerify",
+      "allowHttp",
+      "requestTimeout",
+      "maxResponseSize",
+      "maxSessionData",
+      "retryEnabled",
+      "maxRetries",
+      "retryBaseDelay",
+      "retryMaxDelay",
+      "responseFormat"
+    ]
+  },
+  "abilities": {
+    "fixture_count": 64,
+    "namespace_counts": {
+      "core": 2,
+      "mainwp": 62
+    },
+    "default_mainwp_count": 62,
+    "names_sha256": "D0352622E40715B2195A86A1AAA639925339ACA79D03D462D265A35DF6DE0B9E",
+    "schemas_sha256": "07452E87BCB0D4C46A2E2DA21E3E8FADC36DFA34E9A3FC06934EBF47BC7741F1",
+    "annotations_sha256": "9B593FA53186266493EBEADCDCD2C75B044692B9C2E9E3CF4C32F5F23F699164",
+    "destructive_names": [
+      "mainwp/delete-client-v1",
+      "mainwp/delete-site-plugins-v1",
+      "mainwp/delete-site-themes-v1",
+      "mainwp/delete-site-v1",
+      "mainwp/delete-tag-v1"
+    ]
+  },
+  "prompts": [
+    {
+      "name": "troubleshoot-site",
+      "description": "Diagnose issues with a MainWP child site",
+      "arguments": [
+        "site_id",
+        "issue_type"
+      ],
+      "source_sha256": "2F147C431722FA0B6CD5663A7D7689763E381F939F3D8EAE39645D836A0BABE3"
+    },
+    {
+      "name": "maintenance-check",
+      "description": "Run a comprehensive maintenance check across all managed sites",
+      "arguments": [],
+      "source_sha256": "D43066AB83CBE54B71DDD0385A3D5882DCA39A02AD65D1CAABFCB757A4CDCB75"
+    },
+    {
+      "name": "update-workflow",
+      "description": "Guide through safely updating WordPress sites",
+      "arguments": [
+        "update_type",
+        "site_ids"
+      ],
+      "source_sha256": "FDE32ADD1C11F11EBFC5A0781CE3E1C08893097D24361862CF84BF07293CC584"
+    },
+    {
+      "name": "site-report",
+      "description": "Generate a detailed report for a specific site",
+      "arguments": [
+        "site_id"
+      ],
+      "source_sha256": "EDBD67421274ECD8DE2D5C8130EFC86126986E691EADC7894376B101E5AD7F47"
+    },
+    {
+      "name": "network-summary",
+      "description": "Generate a summary report of all managed sites",
+      "arguments": [],
+      "source_sha256": "757366EFBA02FCB2F631E5FFE8050EBAAB96902C309A5060ACF7325E42413FC8"
+    },
+    {
+      "name": "security-audit",
+      "description": "Perform a security-focused audit of managed sites",
+      "arguments": [
+        "site_ids"
+      ],
+      "source_sha256": "7B0C3E96A409A38FB1BAFE52134F4A5D2C54A274B2E27DD1CB4FDE93C38B2E17"
+    },
+    {
+      "name": "backup-status",
+      "description": "Check backup status across managed sites",
+      "arguments": [
+        "site_ids"
+      ],
+      "source_sha256": "0F9B218E3C7A1BAB676F35398621A87BE8E9895E9A75981FF81AF8A5C619D5B8"
+    },
+    {
+      "name": "performance-check",
+      "description": "Analyze site performance indicators",
+      "arguments": [
+        "site_id"
+      ],
+      "source_sha256": "979F8EE320E0DDC1CA91DE9AFCB355BFDBB4EC8012CB0B522F064CC6F1C86B65"
+    }
+  ],
+  "resources": [
+    "mainwp://abilities",
+    "mainwp://categories",
+    "mainwp://help",
+    "mainwp://status"
+  ],
+  "behavior": {
+    "files": {
+      "naming.ts": {
+        "sha256": "EE7395EAC02FB055695268830AE04A5F19EE39FB963C568BBEB401EFF3F2E334",
+        "exports": [
+          "abilityNameToToolName"
+        ]
+      },
+      "policy.ts": {
+        "sha256": "68E2BE60A34FF664E9F7BAF2104170267446DFC44FAA6E7BB1CD5F9DF2E154A6",
+        "exports": [
+          "classifyDestructive",
+          "decidePolicy",
+          "declaresUsableBooleanParam",
+          "isToolAllowed"
+        ]
+      },
+      "tool-schema.ts": {
+        "sha256": "E3329199C5A11302CC07674DE5B6ED2F037A6699E3C1C8A9E00AC75EF06CFE00",
+        "exports": [
+          "abilityToTool",
+          "buildSafetyTags",
+          "generateInstructions"
+        ]
+      },
+      "confirmation.ts": {
+        "sha256": "407767956B127F27BE858177DF38754AB303E3EAC1581ED236DE05AC9E2EE499",
+        "exports": [
+          "clearPendingPreviews",
+          "handleConfirmationFlow"
+        ]
+      },
+      "confirmation-responses.ts": {
+        "sha256": "B6A8A325FA37EAF4530FDCF6BC6A28F5B8B1776A77C0A4103B609929712026D7",
+        "exports": [
+          "buildConfirmationRequiredResponse",
+          "buildConfirmationUnsupportedResponse",
+          "buildConflictingParametersResponse",
+          "buildDryRunNotSupportedResponse",
+          "buildNoChangeResponse",
+          "buildNoPreviewAvailableResponse",
+          "buildPreviewExpiredResponse",
+          "buildPreviewRequiredResponse",
+          "buildSafeModeBlockedResponse"
+        ]
+      },
+      "tools.ts": {
+        "sha256": "40B8553ED920861835AA08F55A22530C374419B80F4A2005EEF0EDC7BCC8C115",
+        "exports": [
+          "clearToolsCache",
+          "executeTool",
+          "getTools"
+        ]
+      },
+      "session.ts": {
+        "sha256": "08CB1EBF7AA53D2250004B8DC2230BC9F4FAFD94AFF38AC064C7596A4BADD068",
+        "exports": [
+          "formatBytes",
+          "getSessionDataUsage",
+          "isNoOpError",
+          "resetSessionData",
+          "trackSessionData"
+        ]
+      }
+    },
+    "symbols": {
+      "naming.ts": [
+        "abilityNameToToolName"
+      ],
+      "policy.ts": [
+        "classifyDestructive",
+        "decidePolicy",
+        "declaresUsableBooleanParam",
+        "isToolAllowed"
+      ],
+      "tool-schema.ts": [
+        "abilityToTool",
+        "buildSafetyTags",
+        "generateInstructions"
+      ],
+      "confirmation.ts": [
+        "clearPendingPreviews",
+        "handleConfirmationFlow"
+      ],
+      "confirmation-responses.ts": [
+        "buildConfirmationRequiredResponse",
+        "buildConfirmationUnsupportedResponse",
+        "buildConflictingParametersResponse",
+        "buildDryRunNotSupportedResponse",
+        "buildNoChangeResponse",
+        "buildNoPreviewAvailableResponse",
+        "buildPreviewExpiredResponse",
+        "buildPreviewRequiredResponse",
+        "buildSafeModeBlockedResponse"
+      ],
+      "tools.ts": [
+        "clearToolsCache",
+        "executeTool",
+        "getTools"
+      ],
+      "session.ts": [
+        "formatBytes",
+        "getSessionDataUsage",
+        "isNoOpError",
+        "resetSessionData",
+        "trackSessionData"
+      ]
+    },
+    "fingerprint": "361F4F41C6A218EF21DE5D52E63BEB5A4B6EC5278D51F20BC572F68D3E4A7144"
+  },
+  "reference_tests": {
+    "upstream_passing": 664,
+    "fixture_total": 64,
+    "default_mainwp_tools": 62
+  }
+}

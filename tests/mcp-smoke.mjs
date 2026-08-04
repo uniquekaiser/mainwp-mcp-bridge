@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+
+const endpoint = process.env.MCP_ENDPOINT;
+const username = process.env.WP_API_USERNAME;
+const password = process.env.WP_API_PASSWORD;
+if (!endpoint || !username || !password) throw new Error('MCP_ENDPOINT, WP_API_USERNAME, and WP_API_PASSWORD are required.');
+
+let id = 0;
+let session = '';
+const authorization = `Basic ${Buffer.from(`${username}:${password}`).toString('base64')}`;
+
+async function rpc(method, params = {}) {
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      Authorization: authorization,
+      Accept: 'application/json, text/event-stream',
+      'Content-Type': 'application/json',
+      ...(session ? { 'Mcp-Session-Id': session } : {}),
+    },
+    body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }),
+  });
+  session ||= response.headers.get('Mcp-Session-Id') ?? '';
+  const text = await response.text();
+  assert.ok(response.ok, `${method} returned HTTP ${response.status}: ${text}`);
+  const payload = text.startsWith('event:')
+    ? JSON.parse(text.split('\n').find(line => line.startsWith('data:'))?.slice(5) ?? '{}')
+    : JSON.parse(text);
+  assert.ok(!payload.error, `${method} failed: ${JSON.stringify(payload.error)}`);
+  return payload.result;
+}
+
+const initialize = await rpc('initialize', {
+  protocolVersion: '2025-11-25',
+  capabilities: {},
+  clientInfo: { name: 'mainwp-mcp-bridge-smoke', version: '0.1.0' },
+});
+assert.equal(initialize.serverInfo.name, 'MainWP MCP Bridge');
+
+const tools = await rpc('tools/list');
+assert.ok(tools.tools.length >= 62, `Expected at least 62 MainWP tools, received ${tools.tools.length}`);
+assert.ok(tools.tools.some(tool => tool.name === 'list_sites_v1'));
+assert.ok(tools.tools.some(tool => tool.name === 'delete_site_v1' && tool.annotations?.destructiveHint === true));
+
+const resources = await rpc('resources/list');
+assert.deepEqual(resources.resources.map(resource => resource.uri).sort(), ['mainwp://abilities', 'mainwp://categories', 'mainwp://help', 'mainwp://status']);
+const status = await rpc('resources/read', { uri: 'mainwp://status' });
+assert.equal(status.contents[0].mimeType, 'application/json');
+
+const prompts = await rpc('prompts/list');
+assert.equal(prompts.prompts.length, 8);
+const prompt = await rpc('prompts/get', { name: 'maintenance-check', arguments: {} });
+assert.ok(prompt.messages[0].content.text.includes('maintenance'));
+
+const listSites = await rpc('tools/call', { name: 'list_sites_v1', arguments: {} });
+assert.equal(listSites.isError ?? false, false);
+
+const anonymous = await fetch(endpoint, {
+  method: 'POST',
+  headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+  body: JSON.stringify({ jsonrpc: '2.0', id: 999, method: 'tools/list', params: {} }),
+});
+assert.ok([401, 403].includes(anonymous.status), `Anonymous request unexpectedly returned ${anonymous.status}`);
+
+console.log(JSON.stringify({ protocol: initialize.protocolVersion, tools: tools.tools.length, resources: resources.resources.length, prompts: prompts.prompts.length, safe_read: 'list_sites_v1', anonymous_status: anonymous.status }, null, 2));

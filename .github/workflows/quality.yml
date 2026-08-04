@@ -1,0 +1,73 @@
+name: Quality and package
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.2', '8.4']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer test:unit
+
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer lint
+      - run: composer analyse
+      - run: node tests/contract-test.mjs
+      - id: package
+        run: echo "version=$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
+      - run: node tools/build-dist.mjs
+      - run: python tools/inspect-dist.py "dist/mainwp-mcp-bridge-${{ steps.package.outputs.version }}.zip"
+      - name: Inspect distribution
+        shell: bash
+        run: |
+          unzip -l "dist/mainwp-mcp-bridge-${{ steps.package.outputs.version }}.zip" | tee dist-contents.txt
+          ! grep -E 'node_modules|/tests/|/tools/|/\.github/|composer\.(json|lock)|package(-lock)?\.json|upstream/|\.zip$' dist-contents.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mainwp-mcp-bridge-${{ steps.package.outputs.version }}
+          path: dist/mainwp-mcp-bridge-${{ steps.package.outputs.version }}.zip
+
+  plugin-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - id: package
+        run: echo "version=$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
+      - run: node tools/build-dist.mjs
+      - run: mkdir plugin-check-build && unzip -q "dist/mainwp-mcp-bridge-${{ steps.package.outputs.version }}.zip" -d plugin-check-build
+      - uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: './plugin-check-build/mainwp-mcp-bridge'
+          wp-version: latest
+          exclude-checks: plugin_review_phpcs

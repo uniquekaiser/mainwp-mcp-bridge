@@ -1,0 +1,5 @@
+/vendor/
+/dist/*.zip
+/.phpunit.result.cache
+/plugin-check-build/
+/graphify-out/

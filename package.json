@@ -1,0 +1,16 @@
+{
+  "name": "mainwp-mcp-bridge-dev",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "contract:test": "node tests/contract-test.mjs",
+    "sync:check": "node tools/sync-upstream.mjs",
+    "sync:write": "node tools/sync-upstream.mjs --write",
+    "build": "node tools/build-dist.mjs",
+    "release:notes": "node tools/release-notes.mjs"
+  }
+}

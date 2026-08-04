@@ -1,0 +1,78 @@
+name: Publish release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing vX.Y.Z tag to publish
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: composer:v2
+      - name: Validate release version
+        id: release
+        shell: bash
+        env:
+          REQUESTED_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          tag="$REQUESTED_TAG"
+          version="${tag#v}"
+          test "$tag" = "v$version"
+          test "$(node -p "require('./package.json').version")" = "$version"
+          grep -Eq "^[[:space:]]*\*[[:space:]]+Version:[[:space:]]+$version$" mainwp-mcp-plugin.php
+          grep -Eq "define\([[:space:]]*'MAINWP_MCP_BRIDGE_VERSION',[[:space:]]*'$version'[[:space:]]*\);" mainwp-mcp-plugin.php
+          grep -Eq "^Stable tag:[[:space:]]+$version$" readme.txt
+          git rev-parse "$tag^{commit}" >/dev/null
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Install development dependencies
+        run: composer install --no-interaction --prefer-dist
+      - name: Run release gates
+        run: |
+          composer test
+          node tests/contract-test.mjs
+          node tools/build-dist.mjs
+          python tools/inspect-dist.py "dist/mainwp-mcp-bridge-${{ steps.release.outputs.version }}.zip"
+          node tools/release-notes.mjs "${{ steps.release.outputs.version }}" CHANGELOG.md > release-notes.md
+      - name: Prepare Plugin Check package
+        run: mkdir plugin-check-build && unzip -q "dist/mainwp-mcp-bridge-${{ steps.release.outputs.version }}.zip" -d plugin-check-build
+      - uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: './plugin-check-build/mainwp-mcp-bridge'
+          wp-version: latest
+          exclude-checks: plugin_review_phpcs
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if gh release view "${{ steps.release.outputs.tag }}" >/dev/null 2>&1; then
+            echo "Release ${{ steps.release.outputs.tag }} already exists; leaving it unchanged."
+            exit 0
+          fi
+          gh release create "${{ steps.release.outputs.tag }}" \
+            "dist/mainwp-mcp-bridge-${{ steps.release.outputs.version }}.zip" \
+            --verify-tag \
+            --title "MainWP MCP Bridge ${{ steps.release.outputs.version }}" \
+            --notes-file release-notes.md

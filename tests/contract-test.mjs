@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const contract = JSON.parse(fs.readFileSync(path.join(root, 'upstream', 'contract.json'), 'utf8'));
+
+assert.equal(contract.upstream.package, '@mainwp/mcp');
+assert.equal(contract.upstream.version, '1.1.0');
+assert.equal(contract.upstream.provenance.zip_sha256, '3D50AF6F8B099DA0635D8B3C09BD2B3FCFA783E5338083334DE360353445F29E');
+assert.equal(contract.abilities.fixture_count, 64);
+assert.equal(contract.abilities.default_mainwp_count, 62);
+assert.equal(contract.prompts.length, 8);
+assert.deepEqual(contract.resources, ['mainwp://abilities', 'mainwp://categories', 'mainwp://help', 'mainwp://status']);
+assert.deepEqual(contract.abilities.destructive_names, [
+  'mainwp/delete-client-v1',
+  'mainwp/delete-site-plugins-v1',
+  'mainwp/delete-site-themes-v1',
+  'mainwp/delete-site-v1',
+  'mainwp/delete-tag-v1',
+]);
+assert.equal(contract.reference_tests.upstream_passing, 664);
+console.log('Contract baseline verified: 64 fixtures, 62 default MainWP tools, 8 prompts, 4 resources.');

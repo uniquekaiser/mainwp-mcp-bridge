@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<ruleset name="MainWP MCP Bridge">
+    <description>WordPress and PHP 7.4 compatibility checks.</description>
+    <file>mainwp-mcp-plugin.php</file>
+    <file>includes</file>
+    <exclude-pattern>vendor/*</exclude-pattern>
+    <arg name="extensions" value="php"/>
+    <arg name="basepath" value="."/>
+    <arg name="colors"/>
+    <config name="testVersion" value="7.4-"/>
+    <rule ref="WordPress-Core">
+        <exclude name="Generic.Files.LineLength.TooLong"/>
+    </rule>
+    <rule ref="PHPCompatibilityWP"/>
+</ruleset>

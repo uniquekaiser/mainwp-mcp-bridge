@@ -1,0 +1,17 @@
+{
+  "format_version": 1,
+  "upstream_version": "1.1.0",
+  "compatibility": {
+    "status": "compatible",
+    "change_kind": "no_changes",
+    "changed": [],
+    "changed_symbols": {},
+    "required_php_parity_tests": []
+  },
+  "source": {
+    "kind": "zip",
+    "input": "mainwp-mcp-1.1.0.zip",
+    "zip_sha256": "3D50AF6F8B099DA0635D8B3C09BD2B3FCFA783E5338083334DE360353445F29E"
+  },
+  "contract_sha256": "4AFA92030FD63ACE74C4A7743BCCD514DE5CF8B8B8CDBF6CD032073D977CFC22"
+}
