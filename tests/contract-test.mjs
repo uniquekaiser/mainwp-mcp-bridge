@@ -21,4 +21,5 @@ assert.deepEqual(contract.abilities.destructive_names, [
   'mainwp/delete-tag-v1',
 ]);
 assert.equal(contract.reference_tests.upstream_passing, 664);
+assert.equal(contract.settings.bridge_defaults.exposure_mode, 'dedicated');
 console.log('Contract baseline verified: 64 fixtures, 62 default MainWP tools, 8 prompts, 4 resources.');

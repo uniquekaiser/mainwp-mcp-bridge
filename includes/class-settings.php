@@ -10,12 +10,16 @@ declare( strict_types=1 );
 namespace MainWP\MCP\Bridge;
 
 final class Settings {
-	public const OPTION = 'mainwp_mcp_bridge_settings';
+	public const OPTION             = 'mainwp_mcp_bridge_settings';
+	public const EXPOSURE_EXISTING  = 'existing';
+	public const EXPOSURE_DEDICATED = 'dedicated';
+	public const EXPOSURE_BOTH      = 'both';
 
 	/** @return array<string, mixed> */
 	public static function defaults(): array {
 		return array(
 			'enabled'               => true,
+			'exposure_mode'         => self::EXPOSURE_DEDICATED,
 			'safe_mode'             => false,
 			'require_confirmation'  => true,
 			'schema_verbosity'      => 'standard',
@@ -34,6 +38,18 @@ final class Settings {
 		}
 
 		return array_merge( self::defaults(), $value );
+	}
+
+	/** @param array<string, mixed> $settings */
+	public static function uses_existing_server( array $settings ): bool {
+		$mode = isset( $settings['exposure_mode'] ) ? (string) $settings['exposure_mode'] : self::EXPOSURE_DEDICATED;
+		return in_array( $mode, array( self::EXPOSURE_EXISTING, self::EXPOSURE_BOTH ), true );
+	}
+
+	/** @param array<string, mixed> $settings */
+	public static function uses_dedicated_server( array $settings ): bool {
+		$mode = isset( $settings['exposure_mode'] ) ? (string) $settings['exposure_mode'] : self::EXPOSURE_DEDICATED;
+		return in_array( $mode, array( self::EXPOSURE_DEDICATED, self::EXPOSURE_BOTH ), true );
 	}
 
 	public static function register(): void {
@@ -64,6 +80,9 @@ final class Settings {
 
 		$next                          = self::defaults();
 		$next['enabled']               = ! empty( $raw['enabled'] );
+		$next['exposure_mode']         = isset( $raw['exposure_mode'] ) && is_scalar( $raw['exposure_mode'] )
+			? strtolower( trim( (string) $raw['exposure_mode'] ) )
+			: self::EXPOSURE_DEDICATED;
 		$next['safe_mode']             = ! empty( $raw['safe_mode'] );
 		$next['require_confirmation']  = ! empty( $raw['require_confirmation'] );
 		$next['schema_verbosity']      = isset( $raw['schema_verbosity'] ) && 'compact' === $raw['schema_verbosity'] ? 'compact' : 'standard';
@@ -76,6 +95,9 @@ final class Settings {
 		$next['blocked_tools']      = self::normalize_list( $raw['blocked_tools'] ?? array() );
 
 		$errors = array();
+		if ( ! in_array( $next['exposure_mode'], array( self::EXPOSURE_EXISTING, self::EXPOSURE_DEDICATED, self::EXPOSURE_BOTH ), true ) ) {
+			$errors[] = 'Invalid MCP exposure mode.';
+		}
 		if ( empty( $next['ability_namespaces'] ) ) {
 			$errors[] = 'At least one ability namespace is required.';
 		}

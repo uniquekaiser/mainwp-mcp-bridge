@@ -40,6 +40,7 @@ return array(
 		),
 		'bridge_defaults' => array(
 			'enabled' => true,
+			'exposure_mode' => 'dedicated',
 			'safe_mode' => false,
 			'require_confirmation' => true,
 			'schema_verbosity' => 'standard',

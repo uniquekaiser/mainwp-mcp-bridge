@@ -2,6 +2,14 @@
 
 All notable changes to MainWP MCP Bridge are documented here.
 
+## [0.3.0] - 2026-08-04
+
+- [NEW] Add existing-server, dedicated-server, and combined exposure modes.
+- [NEW] Publish policy-selected MainWP abilities through an active Novamira or WordPress MCP Adapter connection without requiring a second client configuration.
+- [IMPROVE] Replace typed allow/block lists with discovered-tool multi-select controls.
+- [SECURITY] Enforce allow/block policy, safe mode, native MainWP confirmation controls, permissions, and per-user rate limits on shared-server execution.
+- [DEV] Extend disposable integration coverage across existing-only, dedicated-only, and combined exposure modes, and keep published updater verification reusable.
+
 ## [0.2.0] - 2026-08-04
 
 - [NEW] Add native WordPress Dashboard update discovery and installation from public GitHub Releases.
@@ -16,5 +24,6 @@ All notable changes to MainWP MCP Bridge are documented here.
 - [SECURITY] Require fail-closed destructive classification, safe mode, policy filtering, rate limiting, and one-time confirmation tokens.
 - [DEV] Add contract drift detection, automated compatibility checks, test workflows, and portable release packaging.
 
+[0.3.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.3.0
 [0.2.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.2.0
 [0.1.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.1.0

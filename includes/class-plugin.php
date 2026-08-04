@@ -34,14 +34,20 @@ final class Plugin {
 			return;
 		}
 
+		if ( Settings::uses_existing_server( $settings ) ) {
+			add_filter( 'mcp_adapter_pre_tool_call', array( Ability_Exposure::class, 'guard_execution' ), 20, 4 );
+		}
+
 		\WP\MCP\Core\McpAdapter::instance();
-		add_action( 'mcp_adapter_init', array( $this, 'register_server' ), 30 );
+		if ( Settings::uses_dedicated_server( $settings ) ) {
+			add_action( 'mcp_adapter_init', array( $this, 'register_server' ), 30 );
+		}
 	}
 
 	/** @param \WP\MCP\Core\McpAdapter $adapter */
 	public function register_server( $adapter ): void {
 		$settings = Settings::get();
-		if ( empty( $settings['enabled'] ) ) {
+		if ( empty( $settings['enabled'] ) || ! Settings::uses_dedicated_server( $settings ) ) {
 			return;
 		}
 
@@ -95,12 +101,12 @@ final class Plugin {
 			$issues[] = 'Activate MCP Adapter 0.5+ either directly or through Novamira. No adapter code is bundled by this bridge.';
 		}
 		if ( null !== $this->registration_error ) {
-			$issues[] = 'MCP server registration failed: ' . $this->registration_error->get_error_message();
+			$issues[] = 'Dedicated MCP server registration failed: ' . $this->registration_error->get_error_message();
 		}
 
 		printf(
 			'<div class="notice notice-error"><p><strong>%s</strong> %s <a href="%s">%s</a></p></div>',
-			esc_html__( 'MainWP MCP Bridge is not serving its endpoint.', 'mainwp-mcp-bridge' ),
+			esc_html__( 'MainWP MCP Bridge needs attention.', 'mainwp-mcp-bridge' ),
 			esc_html( implode( ' ', $issues ) ),
 			esc_url( admin_url( 'options-general.php?page=mainwp-mcp-bridge' ) ),
 			esc_html__( 'View status', 'mainwp-mcp-bridge' )

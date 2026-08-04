@@ -124,7 +124,9 @@ final class Resources {
 		$contract     = is_readable( MAINWP_MCP_BRIDGE_DIR . 'generated/upstream-contract.php' ) ? require MAINWP_MCP_BRIDGE_DIR . 'generated/upstream-contract.php' : array();
 		return array(
 			'connected'         => ! empty( $dependencies['ready'] ),
-			'endpoint'          => rest_url( 'mcp/mainwp' ),
+			'exposure_mode'     => (string) ( $settings['exposure_mode'] ?? Settings::EXPOSURE_DEDICATED ),
+			'existing_server'   => Settings::uses_existing_server( $settings ),
+			'endpoint'          => Settings::uses_dedicated_server( $settings ) ? rest_url( 'mcp/mainwp' ) : null,
 			'adapter_provider'  => $dependencies['adapter_provider'],
 			'adapter_version'   => $dependencies['adapter_version'],
 			'mainwp_version'    => $dependencies['mainwp_version'],
@@ -151,6 +153,7 @@ final class Resources {
 		}
 		return array(
 			'name'               => 'MainWP MCP Bridge',
+			'exposure_mode'      => (string) ( $settings['exposure_mode'] ?? Settings::EXPOSURE_DEDICATED ),
 			'endpoint'           => rest_url( 'mcp/mainwp' ),
 			'authentication'     => 'WordPress Application Passwords over HTTPS',
 			'confirmation_flow'  => array(

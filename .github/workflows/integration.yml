@@ -80,8 +80,18 @@ jobs:
           APP_PASSWORD=$(wp user application-password create admin ci-smoke --path=/tmp/wp --porcelain)
           echo "::add-mask::$APP_PASSWORD"
           echo "WP_API_PASSWORD=$APP_PASSWORD" >> "$GITHUB_ENV"
-      - name: Verify dependency, server, route, and live tool discovery
+      - name: Verify default dedicated-server mode
         run: wp eval-file "$GITHUB_WORKSPACE/tests/wp-integration-probe.php" --path=/tmp/wp
+      - name: Verify existing-server-only mode
+        shell: bash
+        run: |
+          wp option patch update mainwp_mcp_bridge_settings exposure_mode existing --path=/tmp/wp
+          wp eval-file "$GITHUB_WORKSPACE/tests/wp-integration-probe.php" --path=/tmp/wp
+      - name: Verify combined exposure mode
+        shell: bash
+        run: |
+          wp option patch update mainwp_mcp_bridge_settings exposure_mode both --path=/tmp/wp
+          wp eval-file "$GITHUB_WORKSPACE/tests/wp-integration-probe.php" --path=/tmp/wp
       - name: Verify current public GitHub update feed
         if: matrix.wordpress == 'latest'
         shell: bash

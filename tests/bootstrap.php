@@ -9,6 +9,8 @@ $GLOBALS['mmb_options']        = array();
 $GLOBALS['mmb_transients']     = array();
 $GLOBALS['mmb_settings_error'] = array();
 $GLOBALS['mmb_uuid_counter']   = 0;
+$GLOBALS['mmb_abilities']      = array();
+$GLOBALS['mmb_current_user_id'] = 1;
 
 class WP_Error {
 	/** @var string */
@@ -47,6 +49,9 @@ function home_url( string $path = '' ): string { return 'https://dashboard.examp
 function get_bloginfo( string $show = '' ): string { return '6.9'; }
 function is_multisite(): bool { return false; }
 function wp_strip_all_tags( string $value ): string { return strip_tags( $value ); }
+function get_current_user_id(): int { return (int) $GLOBALS['mmb_current_user_id']; }
+function wp_get_ability( string $name ) { return $GLOBALS['mmb_abilities'][ $name ] ?? null; }
+function wp_get_abilities(): array { return $GLOBALS['mmb_abilities']; }
 
 require_once dirname( __DIR__ ) . '/includes/class-settings.php';
 require_once dirname( __DIR__ ) . '/includes/class-github-updater.php';
@@ -55,3 +60,4 @@ require_once dirname( __DIR__ ) . '/includes/class-policy.php';
 require_once dirname( __DIR__ ) . '/includes/class-rate-limiter.php';
 require_once dirname( __DIR__ ) . '/includes/class-confirmation-store.php';
 require_once dirname( __DIR__ ) . '/includes/class-tool-factory.php';
+require_once dirname( __DIR__ ) . '/includes/class-ability-exposure.php';

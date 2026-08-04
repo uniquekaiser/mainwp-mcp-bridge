@@ -8,26 +8,26 @@
 [![Latest release](https://img.shields.io/github/v/release/uniquekaiser/mainwp-mcp-bridge)](https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/latest)
 [![License: GPL v3+](https://img.shields.io/badge/License-GPL_v3%2B-blue.svg)](LICENSE.txt)
 
-Give AI agents, coding assistants, and GitHub Actions a direct, policy-controlled MCP interface for your MainWP Dashboard.
+Give AI agents, coding assistants, and GitHub Actions policy-controlled access to your MainWP Dashboard—through the MCP connection you already use, a dedicated MainWP server, or both.
 
-MainWP MCP Bridge is free and open source. It exposes the live WordPress Abilities registered by MainWP through a dedicated HTTP MCP server:
+MainWP MCP Bridge is free and open source. It exposes the live WordPress Abilities registered by MainWP in two complementary ways:
 
-```text
-/wp-json/mcp/mainwp
-```
+- **Existing-server mode:** publishes MainWP abilities to the active Novamira or WordPress MCP Adapter server, so an AI client needs no second MCP configuration.
+- **Dedicated-server mode:** registers `/wp-json/mcp/mainwp` with direct MainWP tool names, richer confirmation tokens, prompts, and resources.
 
 [Download the latest release](https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/latest)
 
 ## Why use this plugin?
 
-Novamira and WordPress MCP Adapter provide the MCP protocol, HTTP transport, authentication, and server framework. MainWP provides the site-management operations. This bridge connects those layers and presents MainWP as a purpose-built MCP server.
+Novamira and WordPress MCP Adapter provide the MCP protocol, HTTP transport, authentication, and server framework. MainWP provides the site-management operations. This bridge connects those layers while letting each administrator choose the simplest useful exposure model.
 
 Benefits include:
 
-- **First-class MainWP tools:** agents call `list_sites_v1`, `list_updates_v1`, and other MainWP operations directly instead of navigating a generic ability discovery/execution interface.
+- **First-class MainWP tools when dedicated:** agents call `list_sites_v1`, `list_updates_v1`, and other MainWP operations directly instead of navigating a generic ability discovery/execution interface.
+- **One connection when preferred:** publish MainWP abilities through the site's existing MCP server and keep the AI client configuration it already uses.
 - **Always-current discovery:** tools come from the abilities registered by the installed MainWP Dashboard, so runtime behavior does not depend on a handwritten PHP inventory.
-- **Safer automation:** destructive operations fail closed and can require a preview plus a user-bound, one-time confirmation token.
-- **A dedicated endpoint:** MainWP automation stays isolated at `/wp-json/mcp/mainwp` without modifying Novamira's endpoints or the adapter's default server.
+- **Safer automation:** destructive operations fail closed; dedicated mode can require a preview plus a user-bound, one-time confirmation token.
+- **Optional isolation:** enable the dedicated `/wp-json/mcp/mainwp` endpoint alone or alongside existing-server ability access.
 - **Agent guidance included:** eight workflow prompts cover troubleshooting, maintenance, updates, reporting, security, backups, and performance.
 - **Automation-ready authentication:** remote clients use standard WordPress Application Passwords over HTTPS; the plugin stores no client credentials.
 - **Controlled exposure:** administrators can configure namespaces, allowlists, blocklists, safe mode, schema verbosity, and per-user rate limits.
@@ -42,12 +42,17 @@ flowchart LR
     Agent["AI agent or GitHub Action"]
     Auth["HTTPS + WordPress Application Password"]
     Adapter["Novamira or WordPress MCP Adapter"]
+    Mode{"Exposure mode"}
+    Existing["Existing adapter server and generic ability tools"]
     Server["Dedicated mainwp MCP server"]
     Bridge["Discovery, schemas, naming, policy, confirmation"]
     Abilities["WordPress Abilities API"]
     MainWP["MainWP Dashboard"]
 
-    Agent --> Auth --> Adapter --> Server --> Bridge --> Abilities --> MainWP
+    Agent --> Auth --> Adapter --> Mode
+    Mode --> Existing --> Abilities
+    Mode --> Server --> Bridge --> Abilities --> MainWP
+    Abilities --> MainWP
 ```
 
 | Component | Responsibility |
@@ -55,10 +60,10 @@ flowchart LR
 | MainWP Dashboard | Registers and executes the real site-management abilities. |
 | WordPress Abilities API | Supplies the live ability registry and delegates permission checks. |
 | Novamira or WordPress MCP Adapter | Handles MCP JSON-RPC, HTTP transport, sessions, and WordPress authentication. |
-| MainWP MCP Bridge | Builds the dedicated server, maps tools, applies policy, adds prompts/resources, and manages confirmation tokens. |
+| MainWP MCP Bridge | Publishes selected MainWP abilities to an existing server and/or builds the dedicated server with direct tools, prompts, resources, and confirmation tokens. |
 | AI client | Connects with an authorized WordPress user and decides which exposed tools to call. |
 
-The bridge registers its server through `WP\MCP\Core\McpAdapter::create_server()`. Existing Novamira routes and the adapter's default endpoint remain unchanged.
+For existing-server mode, the bridge uses WordPress's supported `wp_register_ability_args` filter to add `mcp.public` metadata only to policy-selected MainWP abilities. The adapter's own `discover-abilities`, `get-ability-info`, and `execute-ability` tools then expose them without another endpoint. For dedicated mode, the bridge registers a separate server through `WP\MCP\Core\McpAdapter::create_server()`. It does not fork the adapter or replace existing Novamira routes.
 
 ## Requirements
 
@@ -69,17 +74,17 @@ The bridge registers its server through `WP\MCP\Core\McpAdapter::create_server()
   - [WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter), or
   - Novamira with the compatible bundled `WP\MCP\Core\McpAdapter`
 
-WordPress cannot express an OR relationship in `Requires Plugins`. The plugin declares MainWP as a dependency and checks the adapter provider at runtime. If no compatible provider is active, the endpoint remains unregistered and administrators receive an actionable notice rather than a fatal error.
+WordPress cannot express an OR relationship in `Requires Plugins`. The plugin declares MainWP as a dependency and checks the adapter provider at runtime. If no compatible provider is active, MCP exposure remains inactive and administrators receive an actionable notice rather than a fatal error.
 
 ## Installation
 
 1. Install and activate MainWP Dashboard.
 2. Install WordPress MCP Adapter 0.5+ or activate a compatible Novamira installation.
-3. Download `mainwp-mcp-bridge-0.2.0.zip` from the [latest GitHub release](https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/latest).
+3. Download the versioned `mainwp-mcp-bridge-X.Y.Z.zip` asset from the [latest GitHub release](https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/latest).
 4. In WordPress, open **Plugins > Add Plugin > Upload Plugin**, install the ZIP, and activate it.
 5. Open **Settings > MainWP MCP Bridge** and confirm that every dependency is healthy.
-6. Create a WordPress Application Password for a user whose MainWP permissions match the intended automation scope.
-7. Copy the generated MCP client configuration from the settings page.
+6. Choose **Existing MCP server only**, **Dedicated MainWP server only**, or **Existing and dedicated servers**.
+7. For existing-server mode, keep using the MCP client connection you already configured. For dedicated mode, create a WordPress Application Password and copy the generated client configuration.
 
 Version `0.2.0` is the updater bootstrap release. Install it manually once if you are currently on `0.1.0`; releases after `0.2.0` will appear in the normal WordPress Dashboard update flow.
 
@@ -101,7 +106,13 @@ The updater accepts only assets named `mainwp-mcp-bridge-X.Y.Z.zip`. If the expe
 
 WordPress normally checks for updates twice daily. Administrators can also use the **Check for updates** action on the Plugins screen. Release descriptions provide the details/changelog content, while the packaged icon supplies the update-row artwork.
 
-## MCP client configuration
+## Existing MCP server mode
+
+Choose **Existing MCP server only** when Novamira or the standalone WordPress MCP Adapter is already connected to the AI client. The bridge marks the selected MainWP abilities as MCP-public during their normal WordPress registration. They appear through the provider's generic ability discovery and execution tools; `/wp-json/mcp/mainwp` is not registered and no second client entry is needed.
+
+Allow/block filters, safe mode, MainWP's native `confirm`/`dry_run` controls, underlying ability permissions, and the per-user rate limit remain enforced. The dedicated endpoint is still the better choice when an agent benefits from 62 direct tool definitions, one-time cross-request preview tokens, compact schemas, the eight workflow prompts, or the four bridge resources.
+
+## Dedicated MCP client configuration
 
 Keep credentials in a secret store or environment variables. Never commit an Application Password.
 
@@ -184,6 +195,7 @@ Only administrators can modify the validated `mainwp_mcp_bridge_settings` option
 ```php
 array(
     'enabled'                => true,
+    'exposure_mode'          => 'dedicated', // existing, dedicated, or both.
     'safe_mode'              => false,
     'require_confirmation'   => true,
     'schema_verbosity'       => 'standard',
@@ -194,7 +206,7 @@ array(
 )
 ```
 
-Dashboard URL, credentials, SSL bypass, retry, request-timeout, response-size, and session-byte settings are intentionally absent because ability execution is local and in-process.
+The settings screen discovers the currently registered tools and renders **Allowed tools** and **Blocked tools** as multi-select controls. Administrators no longer need to type or guess normalized tool names. Dashboard URL, credentials, SSL bypass, retry, request-timeout, response-size, and session-byte settings are intentionally absent because ability execution is local and in-process.
 
 ## Contract synchronization
 
@@ -213,7 +225,7 @@ Compatible data-only changes can regenerate the committed contract. Changes to p
 composer install
 composer test
 npm run build
-python tools/inspect-dist.py dist/mainwp-mcp-bridge-0.2.0.zip
+python tools/inspect-dist.py dist/mainwp-mcp-bridge-0.3.0.zip
 ```
 
 The release ZIP contains runtime PHP, the single production update dependency and its license, assets, the generated PHP contract, and end-user documentation. It excludes development dependencies, source archives, tests, CI configuration, and development tooling.
@@ -224,9 +236,13 @@ The project includes PHPUnit, PHPCS, PHPStan, contract drift checks, Plugin Chec
 
 ### Does this replace Novamira or WordPress MCP Adapter?
 
-No. One of those providers is required. The adapter supplies MCP transport and authentication; this plugin adds the dedicated MainWP server and safety contract.
+No. One of those providers is required. The adapter supplies MCP transport and authentication; this plugin publishes MainWP abilities into that provider, adds the optional dedicated MainWP server, and applies the selected safety contract.
 
-### Why not use a generic ability executor?
+### Do I need to configure a second MCP server in my AI client?
+
+No. Select **Existing MCP server only** and continue using the site's current Novamira or WordPress MCP Adapter connection. Select **Dedicated** or **Both** only when you want the direct MainWP tools and the bridge's richer endpoint-specific features.
+
+### Why would I still use the dedicated endpoint?
 
 This bridge gives agents stable, directly discoverable MainWP tools plus purpose-built prompts, resources, policy controls, and confirmation behavior. That is easier to use and safer to automate than asking every client to rediscover and reconstruct the MainWP surface.
 
