@@ -76,6 +76,8 @@ jobs:
           APP_PASSWORD=$(wp user application-password create admin ci-smoke --path=/tmp/wp --porcelain)
           echo "::add-mask::$APP_PASSWORD"
           echo "WP_API_PASSWORD=$APP_PASSWORD" >> "$GITHUB_ENV"
+      - name: Verify dependency, server, route, and live tool discovery
+        run: wp eval-file "$GITHUB_WORKSPACE/tests/wp-integration-probe.php" --path=/tmp/wp
       - name: Start WordPress and run JSON-RPC smoke test
         shell: bash
         env:

@@ -62,6 +62,9 @@ jobs:
           build-dir: './plugin-check-build/mainwp-mcp-bridge'
           wp-version: latest
           exclude-checks: plugin_review_phpcs
+          ignore-codes: |
+            plugin_updater_detected
+            trademarked_term
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

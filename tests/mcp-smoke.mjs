@@ -16,6 +16,7 @@ async function rpc(method, params = {}) {
       Authorization: authorization,
       Accept: 'application/json, text/event-stream',
       'Content-Type': 'application/json',
+      Connection: 'close',
       ...(session ? { 'Mcp-Session-Id': session } : {}),
     },
     body: JSON.stringify({ jsonrpc: '2.0', id: ++id, method, params }),
@@ -57,7 +58,7 @@ assert.equal(listSites.isError ?? false, false);
 
 const anonymous = await fetch(endpoint, {
   method: 'POST',
-  headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+  headers: { Accept: 'application/json', 'Content-Type': 'application/json', Connection: 'close' },
   body: JSON.stringify({ jsonrpc: '2.0', id: 999, method: 'tools/list', params: {} }),
 });
 assert.ok([401, 403].includes(anonymous.status), `Anonymous request unexpectedly returned ${anonymous.status}`);
