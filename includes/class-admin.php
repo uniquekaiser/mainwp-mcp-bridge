@@ -68,6 +68,7 @@ final class Admin {
 						<?php self::status_row( 'MainWP Dashboard', ! empty( $dependencies['mainwp_ok'] ), (string) ( ! empty( $dependencies['mainwp_version'] ) ? $dependencies['mainwp_version'] : 'Not detected' ) ); ?>
 						<?php self::status_row( 'Abilities API', ! empty( $dependencies['abilities_ok'] ), ! empty( $dependencies['abilities_ok'] ) ? 'Available' : 'Missing' ); ?>
 						<?php self::status_row( 'MCP Adapter', ! empty( $dependencies['adapter_ok'] ), (string) $dependencies['adapter_provider'] . ' ' . (string) $dependencies['adapter_version'] ); ?>
+						<?php self::status_row( 'Dashboard updates', GitHub_Updater::is_initialized(), GitHub_Updater::is_initialized() ? 'Connected to public GitHub Releases' : 'Bundled updater unavailable' ); ?>
 						<tr><th>Endpoint</th><td><code><?php echo esc_html( $endpoint ); ?></code></td></tr>
 						<tr><th>Discovery</th><td><?php echo esc_html( count( $abilities ) . ' abilities / ' . $tool_count . ' exposed tools' ); ?></td></tr>
 					</tbody></table>

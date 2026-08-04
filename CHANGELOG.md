@@ -2,6 +2,13 @@
 
 All notable changes to MainWP MCP Bridge are documented here.
 
+## [0.2.0] - 2026-08-04
+
+- [NEW] Add native WordPress Dashboard update discovery and installation from public GitHub Releases.
+- [SECURITY] Require the exact versioned distribution asset and refuse fallback to generated source archives.
+- [COMPAT] Make 0.2.0 the one-time manual updater bootstrap for existing 0.1.0 installations.
+- [DEV] Verify every published release through live updater metadata, WordPress update discovery, and an actual disposable-site upgrade.
+
 ## [0.1.0] - 2026-08-03
 
 - [NEW] Expose live MainWP Dashboard Abilities as 62 directly callable MCP tools on a dedicated endpoint.
@@ -9,4 +16,5 @@ All notable changes to MainWP MCP Bridge are documented here.
 - [SECURITY] Require fail-closed destructive classification, safe mode, policy filtering, rate limiting, and one-time confirmation tokens.
 - [DEV] Add contract drift detection, automated compatibility checks, test workflows, and portable release packaging.
 
+[0.2.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.2.0
 [0.1.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.1.0

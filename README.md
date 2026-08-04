@@ -31,6 +31,7 @@ Benefits include:
 - **Agent guidance included:** eight workflow prompts cover troubleshooting, maintenance, updates, reporting, security, backups, and performance.
 - **Automation-ready authentication:** remote clients use standard WordPress Application Passwords over HTTPS; the plugin stores no client credentials.
 - **Controlled exposure:** administrators can configure namespaces, allowlists, blocklists, safe mode, schema verbosity, and per-user rate limits.
+- **Dashboard updates:** future releases are discovered and installed through the normal WordPress Plugins screen using the exact packaged GitHub Release asset.
 
 ## Architecture
 
@@ -74,11 +75,31 @@ WordPress cannot express an OR relationship in `Requires Plugins`. The plugin de
 
 1. Install and activate MainWP Dashboard.
 2. Install WordPress MCP Adapter 0.5+ or activate a compatible Novamira installation.
-3. Download `mainwp-mcp-bridge-0.1.0.zip` from the [latest GitHub release](https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/latest).
+3. Download `mainwp-mcp-bridge-0.2.0.zip` from the [latest GitHub release](https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/latest).
 4. In WordPress, open **Plugins > Add Plugin > Upload Plugin**, install the ZIP, and activate it.
 5. Open **Settings > MainWP MCP Bridge** and confirm that every dependency is healthy.
 6. Create a WordPress Application Password for a user whose MainWP permissions match the intended automation scope.
 7. Copy the generated MCP client configuration from the settings page.
+
+Version `0.2.0` is the updater bootstrap release. Install it manually once if you are currently on `0.1.0`; releases after `0.2.0` will appear in the normal WordPress Dashboard update flow.
+
+## WordPress Dashboard updates
+
+The plugin checks this repository's public, non-prerelease GitHub Releases and integrates the result with WordPress's standard plugin update UI. No GitHub token or update credential is stored.
+
+```mermaid
+flowchart LR
+    Release["Tagged GitHub Release"]
+    Asset["mainwp-mcp-bridge-X.Y.Z.zip"]
+    Checker["Bundled Dashboard updater"]
+    WordPress["Plugins > Updates"]
+
+    Release --> Asset --> Checker --> WordPress
+```
+
+The updater accepts only assets named `mainwp-mcp-bridge-X.Y.Z.zip`. If the expected asset is absent, it refuses to fall back to GitHub's automatically generated source archive, which does not have the distributable WordPress plugin layout.
+
+WordPress normally checks for updates twice daily. Administrators can also use the **Check for updates** action on the Plugins screen. Release descriptions provide the details/changelog content, while the packaged icon supplies the update-row artwork.
 
 ## MCP client configuration
 
@@ -192,10 +213,10 @@ Compatible data-only changes can regenerate the committed contract. Changes to p
 composer install
 composer test
 npm run build
-python tools/inspect-dist.py dist/mainwp-mcp-bridge-0.1.0.zip
+python tools/inspect-dist.py dist/mainwp-mcp-bridge-0.2.0.zip
 ```
 
-The release ZIP contains only runtime PHP, assets, the generated PHP contract, and end-user documentation. It excludes dependencies, source archives, tests, CI configuration, and development tooling.
+The release ZIP contains runtime PHP, the single production update dependency and its license, assets, the generated PHP contract, and end-user documentation. It excludes development dependencies, source archives, tests, CI configuration, and development tooling.
 
 The project includes PHPUnit, PHPCS, PHPStan, contract drift checks, Plugin Check, package inspection, and disposable WordPress/MainWP integration workflows.
 
@@ -216,6 +237,10 @@ No. The bridge delegates permission checks and execution to MainWP's live abilit
 ### Does it store my MainWP or MCP credentials?
 
 No. Remote clients authenticate through WordPress. Keep Application Passwords in the client's secret store.
+
+### How do plugin updates work?
+
+Version `0.2.0` and later query public GitHub Releases and use the versioned distributable ZIP attached to each release. Install `0.2.0` manually if upgrading from `0.1.0`; subsequent versions can be installed from the WordPress Plugins screen.
 
 ### Is it free?
 

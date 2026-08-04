@@ -14,7 +14,17 @@ const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'mainwp-mcp-bridge-build-'
 const packageRoot = path.join(staging, slug);
 const dist = path.join(root, 'dist');
 const target = path.join(dist, `${slug}-${version}.zip`);
-const include = ['mainwp-mcp-plugin.php', 'includes', 'generated', 'assets', 'README.md', 'readme.txt', 'LICENSE.txt'];
+const include = [
+  'mainwp-mcp-plugin.php',
+  'includes',
+  'generated',
+  'assets',
+  'vendor/yahnis-elsts/plugin-update-checker',
+  'README.md',
+  'readme.txt',
+  'LICENSE.txt',
+  'THIRD-PARTY-NOTICES.md',
+];
 
 const copy = relative => {
   const source = path.join(root, relative);
@@ -25,6 +35,10 @@ const copy = relative => {
 try {
   fs.mkdirSync(packageRoot, { recursive: true });
   for (const item of include) copy(item);
+  fs.rmSync(
+    path.join(packageRoot, 'vendor/yahnis-elsts/plugin-update-checker/composer.json'),
+    { force: true },
+  );
   fs.mkdirSync(dist, { recursive: true });
   if (fs.existsSync(target)) fs.rmSync(target);
 

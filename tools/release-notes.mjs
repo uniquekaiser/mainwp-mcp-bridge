@@ -26,4 +26,4 @@ if (!body || !body.split('\n').some(line => /^- \[(?:NEW|IMPROVE|FIX|SECURITY|CO
   throw new Error(`CHANGELOG.md ${requested} release has no categorized notes.`);
 }
 
-process.stdout.write(`${body}\n`);
+process.stdout.write(`## ${requested}\n\n${body}\n`);

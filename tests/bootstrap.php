@@ -49,6 +49,7 @@ function is_multisite(): bool { return false; }
 function wp_strip_all_tags( string $value ): string { return strip_tags( $value ); }
 
 require_once dirname( __DIR__ ) . '/includes/class-settings.php';
+require_once dirname( __DIR__ ) . '/includes/class-github-updater.php';
 require_once dirname( __DIR__ ) . '/includes/class-dependencies.php';
 require_once dirname( __DIR__ ) . '/includes/class-policy.php';
 require_once dirname( __DIR__ ) . '/includes/class-rate-limiter.php';

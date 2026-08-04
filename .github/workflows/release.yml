@@ -17,6 +17,9 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -79,3 +82,69 @@ jobs:
             --verify-tag \
             --title "MainWP MCP Bridge ${{ steps.release.outputs.version }}" \
             --notes-file release-notes.md
+
+  updater-runtime:
+    needs: release
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.tag }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          extensions: mysqli
+          tools: wp-cli
+      - name: Install disposable WordPress and release asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/wp /tmp/release
+          wp core download --path=/tmp/wp --version=latest --force
+          wp config create --path=/tmp/wp --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1:3306 --skip-check
+          wp config set WP_ENVIRONMENT_TYPE local --path=/tmp/wp
+          wp core install --path=/tmp/wp --url=http://127.0.0.1:8888 --title='Updater Test' --admin_user=admin --admin_password='test-password-not-a-secret' --admin_email=admin@example.test
+          wp plugin install mainwp --path=/tmp/wp --activate
+          gh release download "${{ needs.release.outputs.tag }}" --pattern "mainwp-mcp-bridge-${{ needs.release.outputs.version }}.zip" --dir /tmp/release
+          wp plugin install "/tmp/release/mainwp-mcp-bridge-${{ needs.release.outputs.version }}.zip" --path=/tmp/wp --activate
+      - name: Verify live WordPress updater metadata
+        shell: bash
+        env:
+          EXPECTED_UPDATE_VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          for attempt in {1..6}; do
+            if wp eval-file "$GITHUB_WORKSPACE/tests/wp-updater-smoke.php" --path=/tmp/wp; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 6 ]; then
+              exit 1
+            fi
+            sleep 10
+          done
+      - name: Verify WordPress update discovery and installation
+        shell: bash
+        env:
+          EXPECTED_UPDATE_VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          plugin_file=/tmp/wp/wp-content/plugins/mainwp-mcp-bridge/mainwp-mcp-plugin.php
+          sed -i "s/Version:[[:space:]]*${EXPECTED_UPDATE_VERSION}/Version:     0.1.9/" "$plugin_file"
+          test "$(wp plugin get mainwp-mcp-bridge --field=version --path=/tmp/wp)" = '0.1.9'
+          wp eval-file "$GITHUB_WORKSPACE/tests/wp-updater-dashboard-smoke.php" --path=/tmp/wp
+          wp plugin update mainwp-mcp-bridge --path=/tmp/wp
+          test "$(wp plugin get mainwp-mcp-bridge --field=version --path=/tmp/wp)" = "$EXPECTED_UPDATE_VERSION"
+          wp plugin is-active mainwp-mcp-bridge --path=/tmp/wp

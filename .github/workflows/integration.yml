@@ -7,7 +7,10 @@ on:
       - 'mainwp-mcp-plugin.php'
       - 'includes/**'
       - 'generated/**'
+      - 'composer.json'
+      - 'composer.lock'
       - 'tests/mcp-smoke.mjs'
+      - 'tests/wp-*.php'
       - '.github/workflows/integration.yml'
 
 permissions:
@@ -72,12 +75,22 @@ jobs:
         run: |
           cp -R "$GITHUB_WORKSPACE" /tmp/wp/wp-content/plugins/mainwp-mcp-bridge
           rm -rf /tmp/wp/wp-content/plugins/mainwp-mcp-bridge/vendor /tmp/wp/wp-content/plugins/mainwp-mcp-bridge/dist
+          composer install --working-dir=/tmp/wp/wp-content/plugins/mainwp-mcp-bridge --no-dev --no-interaction --prefer-dist
           wp plugin activate mainwp-mcp-bridge --path=/tmp/wp
           APP_PASSWORD=$(wp user application-password create admin ci-smoke --path=/tmp/wp --porcelain)
           echo "::add-mask::$APP_PASSWORD"
           echo "WP_API_PASSWORD=$APP_PASSWORD" >> "$GITHUB_ENV"
       - name: Verify dependency, server, route, and live tool discovery
         run: wp eval-file "$GITHUB_WORKSPACE/tests/wp-integration-probe.php" --path=/tmp/wp
+      - name: Verify current public GitHub update feed
+        if: matrix.wordpress == 'latest'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest_tag=$(gh release view --repo uniquekaiser/mainwp-mcp-bridge --json tagName --jq '.tagName')
+          tested_wp=$(gh api "repos/uniquekaiser/mainwp-mcp-bridge/contents/readme.txt?ref=$latest_tag" --jq '.content' | base64 --decode | sed -n 's/^Tested up to:[[:space:]]*//p')
+          EXPECTED_UPDATE_VERSION="${latest_tag#v}" EXPECTED_TESTED_WP="$tested_wp" wp eval-file "$GITHUB_WORKSPACE/tests/wp-updater-smoke.php" --path=/tmp/wp
       - name: Start WordPress on Apache and run JSON-RPC smoke test
         shell: bash
         env:
