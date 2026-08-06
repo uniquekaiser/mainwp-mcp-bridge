@@ -63,6 +63,11 @@ final class Admin {
 		<div class="wrap mainwp-mcp-bridge">
 			<h1><?php esc_html_e( 'MainWP MCP Bridge', 'mainwp-mcp-bridge' ); ?></h1>
 			<p><?php esc_html_e( 'Expose live MainWP Abilities through your existing MCP connection, a dedicated policy-rich MainWP endpoint, or both. No MainWP business logic or MCP Adapter vendor code is copied into this plugin.', 'mainwp-mcp-bridge' ); ?></p>
+			<p>
+				<strong><?php esc_html_e( 'Unofficial community project.', 'mainwp-mcp-bridge' ); ?></strong>
+				<?php esc_html_e( 'This plugin is not maintained or supported by the WordPress, Novamira, or MainWP development teams.', 'mainwp-mcp-bridge' ); ?>
+				<a href="https://github.com/uniquekaiser/mainwp-mcp-bridge/issues" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Report feedback and issues on GitHub.', 'mainwp-mcp-bridge' ); ?></a>
+			</p>
 
 			<div class="mmb-grid">
 				<div class="card">

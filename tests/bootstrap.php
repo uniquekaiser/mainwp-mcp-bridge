@@ -11,6 +11,7 @@ $GLOBALS['mmb_settings_error'] = array();
 $GLOBALS['mmb_uuid_counter']   = 0;
 $GLOBALS['mmb_abilities']      = array();
 $GLOBALS['mmb_current_user_id'] = 1;
+$GLOBALS['mmb_filters']        = array();
 
 class WP_Error {
 	/** @var string */
@@ -52,6 +53,21 @@ function wp_strip_all_tags( string $value ): string { return strip_tags( $value 
 function get_current_user_id(): int { return (int) $GLOBALS['mmb_current_user_id']; }
 function wp_get_ability( string $name ) { return $GLOBALS['mmb_abilities'][ $name ] ?? null; }
 function wp_get_abilities(): array { return $GLOBALS['mmb_abilities']; }
+function add_filter( string $hook, callable $callback, int $priority = 10, int $accepted_args = 1 ): bool {
+	$GLOBALS['mmb_filters'][ $hook ][ $priority ][] = array( $callback, $accepted_args );
+	return true;
+}
+function apply_filters( string $hook, $value, ...$args ) {
+	if ( empty( $GLOBALS['mmb_filters'][ $hook ] ) ) return $value;
+	ksort( $GLOBALS['mmb_filters'][ $hook ] );
+	foreach ( $GLOBALS['mmb_filters'][ $hook ] as $callbacks ) {
+		foreach ( $callbacks as $item ) {
+			$all   = array_merge( array( $value ), $args );
+			$value = $item[0]( ...array_slice( $all, 0, $item[1] ) );
+		}
+	}
+	return $value;
+}
 
 require_once dirname( __DIR__ ) . '/includes/class-settings.php';
 require_once dirname( __DIR__ ) . '/includes/class-github-updater.php';

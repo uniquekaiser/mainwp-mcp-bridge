@@ -12,6 +12,8 @@ Give AI agents and automation workflows policy-controlled MainWP access through 
 
 == Description ==
 
+MainWP MCP Bridge is an unofficial community project. It is not an official WordPress, Novamira, or MainWP product, and it is not maintained or supported by the WordPress, Novamira, or MainWP development teams. Report feedback, bugs, and support requests through the GitHub repository: https://github.com/uniquekaiser/mainwp-mcp-bridge/issues
+
 MainWP MCP Bridge can publish MainWP abilities through an already-configured Novamira or WordPress MCP Adapter server, register its dedicated `/wp-json/mcp/mainwp` endpoint, or do both.
 
 Dedicated mode turns MainWP's live WordPress Abilities into first-class MCP tools; existing-server mode publishes them through the adapter's generic discovery-and-execution interface. MainWP remains responsible for site-management operations, while the bridge supplies exposure and policy controls.
@@ -34,6 +36,10 @@ Remote clients authenticate with WordPress Application Passwords over HTTPS. The
 
 == Frequently Asked Questions ==
 
+= Is this an official WordPress, Novamira, or MainWP plugin? =
+
+No. This is an independently maintained community project. The WordPress, Novamira, and MainWP development teams do not maintain or support it. Please report feedback and issues through https://github.com/uniquekaiser/mainwp-mcp-bridge/issues
+
 = Does this replace or modify Novamira? =
 
 No. Novamira or WordPress MCP Adapter supplies the transport and authentication layer. This plugin can publish MainWP abilities through that existing server and optionally add a dedicated MainWP endpoint.
@@ -55,6 +61,10 @@ MCP Adapter 0.5 does not expose them. Use `get_site_v1` and `mainwp://help`.
 Version 0.2.0 and later check public GitHub Releases through WordPress's normal update system. Only the versioned MainWP MCP Bridge distribution ZIP is accepted. No GitHub token is required or stored.
 
 == Changelog ==
+
+= Unreleased =
+* [IMPROVE] Let Dashboard add-ons append validated ability namespaces at runtime for dedicated and shared-server exposure.
+* [IMPROVE] Clarify that this is an unofficial community project and route feedback, bugs, and support requests to GitHub Issues.
 
 = 0.3.0 =
 * [NEW] Add existing-server, dedicated-server, and combined exposure modes.

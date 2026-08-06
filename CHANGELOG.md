@@ -2,6 +2,11 @@
 
 All notable changes to MainWP MCP Bridge are documented here.
 
+## [Unreleased]
+
+- [IMPROVE] Allow Dashboard add-ons to append validated ability namespaces at runtime for dedicated and shared-server exposure.
+- [IMPROVE] Clarify that this is an unofficial community project and route feedback, bugs, and support requests to GitHub Issues.
+
 ## [0.3.0] - 2026-08-04
 
 - [NEW] Add existing-server, dedicated-server, and combined exposure modes.

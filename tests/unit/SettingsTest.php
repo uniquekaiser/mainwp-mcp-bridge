@@ -9,6 +9,7 @@ final class SettingsTest extends TestCase {
 	protected function setUp(): void {
 		$GLOBALS['mmb_options'][ Settings::OPTION ] = Settings::defaults();
 		$GLOBALS['mmb_settings_error'] = array();
+		$GLOBALS['mmb_filters'] = array();
 	}
 
 	public function test_valid_settings_are_normalized(): void {
@@ -56,5 +57,19 @@ final class SettingsTest extends TestCase {
 		$settings['exposure_mode'] = Settings::EXPOSURE_BOTH;
 		self::assertTrue( Settings::uses_existing_server( $settings ) );
 		self::assertTrue( Settings::uses_dedicated_server( $settings ) );
+	}
+
+	public function test_extension_can_append_a_runtime_namespace_without_weakening_validation(): void {
+		add_filter(
+			'mainwp_mcp_bridge_ability_namespaces',
+			static function ( array $namespaces ): array {
+				$namespaces[] = 'novamira-mainwp';
+				$namespaces[] = '../invalid';
+				return $namespaces;
+			}
+		);
+
+		$settings = Settings::get();
+		self::assertSame( array( 'mainwp', 'novamira-mainwp' ), $settings['ability_namespaces'] );
 	}
 }

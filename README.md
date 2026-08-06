@@ -17,6 +17,9 @@ MainWP MCP Bridge is free and open source. It exposes the live WordPress Abiliti
 
 [Download the latest release](https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/latest)
 
+> [!IMPORTANT]
+> **Unofficial community project.** MainWP MCP Bridge is independently developed and maintained. It is not an official WordPress, Novamira, or MainWP product, and it is not maintained or supported by the WordPress, Novamira, or MainWP development teams. Please report feedback, bugs, and support requests through [GitHub Issues](https://github.com/uniquekaiser/mainwp-mcp-bridge/issues).
+
 ## Why use this plugin?
 
 Novamira and WordPress MCP Adapter provide the MCP protocol, HTTP transport, authentication, and server framework. MainWP provides the site-management operations. This bridge connects those layers while letting each administrator choose the simplest useful exposure model.
@@ -137,6 +140,8 @@ Application Passwords require HTTPS unless WordPress explicitly recognizes a loc
 ## Live tool mapping
 
 Every server build calls `wp_get_abilities()` and selects the configured namespaces. The default namespace is `mainwp`, with a compatibility baseline of 62 MainWP 6 tools.
+
+Dashboard add-ons can append a live namespace through `mainwp_mcp_bridge_ability_namespaces`. Values still pass the bridge's namespace validation before discovery, so an add-on such as Novamira for MainWP can expose `novamira-mainwp/*` through both dedicated and shared-server modes without replacing the administrator's saved bridge settings.
 
 - `mainwp/list-sites-v1` becomes `list_sites_v1`.
 - A secondary namespace such as `vendor-extension/do-thing-v1` becomes `vendor_extension__do_thing_v1`.
@@ -264,7 +269,9 @@ Yes. MainWP MCP Bridge is licensed under GPL-3.0-or-later and can be used, audit
 
 ## Contributing and security
 
-Issues and pull requests are welcome. Please include reproducible steps and avoid posting Application Passwords, site URLs, or other secrets.
+This is an unofficial community project and is not maintained or supported by the WordPress, Novamira, or MainWP development teams. Please send all feedback, bug reports, and support requests to this repository's [GitHub Issues](https://github.com/uniquekaiser/mainwp-mcp-bridge/issues). Pull requests are welcome.
+
+Please include reproducible steps and avoid posting Application Passwords, site URLs, or other secrets.
 
 For security-sensitive reports, use GitHub's private vulnerability reporting for this repository rather than opening a public issue.
 

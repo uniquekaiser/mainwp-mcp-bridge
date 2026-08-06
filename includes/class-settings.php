@@ -37,7 +37,24 @@ final class Settings {
 			$value = array();
 		}
 
-		return array_merge( self::defaults(), $value );
+		$settings   = array_merge( self::defaults(), $value );
+		$namespaces = self::normalize_list( $settings['ability_namespaces'] ?? array( 'mainwp' ) );
+		if ( function_exists( 'apply_filters' ) ) {
+			$namespaces = self::normalize_list( apply_filters( 'mainwp_mcp_bridge_ability_namespaces', $namespaces ) );
+		}
+		$settings['ability_namespaces'] = array_values(
+			array_filter(
+				$namespaces,
+				static function ( string $ability_namespace ): bool {
+					return 1 === preg_match( '/^[a-z0-9][a-z0-9-]*$/', $ability_namespace );
+				}
+			)
+		);
+		if ( empty( $settings['ability_namespaces'] ) ) {
+			$settings['ability_namespaces'] = array( 'mainwp' );
+		}
+
+		return $settings;
 	}
 
 	/** @param array<string, mixed> $settings */

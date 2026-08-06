@@ -3,3 +3,4 @@
 /.phpunit.result.cache
 /plugin-check-build/
 /graphify-out/
+/.codex-work/
