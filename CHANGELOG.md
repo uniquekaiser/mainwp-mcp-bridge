@@ -2,10 +2,12 @@
 
 All notable changes to MainWP MCP Bridge are documented here.
 
-## [Unreleased]
+## [0.4.0] - 2026-08-06
 
 - [IMPROVE] Allow Dashboard add-ons to append validated ability namespaces at runtime for dedicated and shared-server exposure.
 - [IMPROVE] Clarify that this is an unofficial community project and route feedback, bugs, and support requests to GitHub Issues.
+- [SECURITY] Require destructive-tool guidance to treat the original operation request as distinct from explicit approval after the user sees the preview or operation description.
+- [DEV] Add reviewed critical-contract acceptance and twice-weekly Monday/Friday checks for compatible upstream changes.
 
 ## [0.3.0] - 2026-08-04
 
@@ -30,5 +32,6 @@ All notable changes to MainWP MCP Bridge are documented here.
 - [DEV] Add contract drift detection, automated compatibility checks, test workflows, and portable release packaging.
 
 [0.3.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.3.0
+[0.4.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.4.0
 [0.2.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.2.0
 [0.1.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.1.0

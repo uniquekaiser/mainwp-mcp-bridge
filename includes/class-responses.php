@@ -33,7 +33,7 @@ final class Responses {
 				'tool'       => $tool,
 				'ability'    => $ability,
 				'reason'     => 'This destructive ability does not declare a usable confirm parameter.',
-				'resolution' => 'Add a boolean confirm input upstream, mark a misclassified ability destructive:false, or explicitly change bridge policy.',
+				'resolution' => 'Add a boolean confirm input upstream or mark a misclassified ability destructive:false. Tool filtering cannot make it executable; blocked tools can only remove it from discovery.',
 			),
 		);
 	}
@@ -68,6 +68,10 @@ final class Responses {
 
 	/** @param mixed $preview @return array<string, mixed> */
 	public static function confirmation_required( string $tool, string $ability, $preview, string $token, bool $has_preview ): array {
+		$instructions = $has_preview
+			? 'Show the preview to the user. A message that merely requests the operation is not approval: unless the user explicitly authorized proceeding through confirmation, stop and wait for an approving reply sent after they see the preview. Only with that authorization or reply, call this tool again with user_confirmed:true and this confirmation_token.'
+			: 'Describe to the user exactly what this operation will do. A message that merely requests the operation is not approval: unless the user explicitly authorized proceeding through confirmation, stop and wait for an approving reply sent after they see that description. Only with that authorization or reply, call this tool again with user_confirmed:true and this confirmation_token.';
+
 		return array(
 			'status'             => 'CONFIRMATION_REQUIRED',
 			'next_action'        => $has_preview ? 'show_preview_and_confirm' : 'confirm_without_preview',
@@ -76,7 +80,7 @@ final class Responses {
 				: 'No dry-run preview is available. Describe the operation and obtain explicit user approval.',
 			'preview'            => $preview,
 			'confirmation_token' => $token,
-			'instructions'       => 'After explicit approval, call this tool again with user_confirmed:true and this confirmation_token. Do not infer approval.',
+			'instructions'       => $instructions,
 			'metadata'           => array(
 				'tool'      => $tool,
 				'ability'   => $ability,

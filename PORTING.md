@@ -16,7 +16,7 @@ The synchronizer is a static parser. It does not import the package, run its scr
 
 `compatibility.status: compatible` means critical execution behavior is unchanged. Version, Ability fixtures, settings defaults, prompt/resource definitions, and their fingerprints can be regenerated as data-only contract evidence. Review the draft PR and run the full suite.
 
-`compatibility.status: incompatible` means at least one critical source fingerprint changed in naming, policy, tool schemas, confirmation handling, execution/no-op behavior, or session helpers. The synchronizer exits with code 2 and does not overwrite the committed contract. CI uploads the report and stops.
+`compatibility.status: incompatible` means at least one critical source fingerprint changed in naming, policy, tool schemas, confirmation handling, execution/no-op behavior, or session helpers. The synchronizer exits with code 2 and does not overwrite the committed contract. CI uploads the report and stops. Scheduled automation never accepts critical changes.
 
 Do not bypass this failure by replacing fingerprints manually.
 
@@ -33,7 +33,7 @@ Read `compatibility.changed_symbols` and `required_php_parity_tests` in the repo
    - preview/token workflow: `Confirmation_Store`, `Tool_Factory::confirmation_flow()`, and `Responses`;
    - no-op behavior: `Tool_Factory::normalize_noop()`.
 4. Add a PHP parity test for every item listed in `required_php_parity_tests`.
-5. Re-run the upstream synchronizer. Only after the critical behavior has been reviewed should the committed contract be intentionally regenerated from the new source.
+5. After implementing and testing parity, intentionally accept the reviewed fingerprint with `node tools/sync-upstream.mjs <source> --write --accept-critical`. This explicit flag records the acceptance in the port report and regenerates the contract; it is invalid in check mode.
 
 If the change cannot be represented safely through live WordPress Abilities, stop and request architecture review. Do not copy MainWP business logic or vendor MCP Adapter source into this plugin.
 
@@ -41,7 +41,7 @@ If the change cannot be represented safely through live WordPress Abilities, sto
 
 - PHP syntax on PHP 7.4+.
 - PHPUnit policy, naming, settings, confirmation, rate-limit, and dependency matrix tests.
-- Contract test: 64 fixture Abilities and 62 default MainWP tools for the 1.1.0 baseline.
+- Contract test: 64 fixture Abilities and 62 default MainWP tools for the synchronized upstream baseline.
 - PHPCS and PHPStan.
 - Disposable WordPress/MainWP/MCP Adapter REST integration.
 - Novamira-provider integration separately.

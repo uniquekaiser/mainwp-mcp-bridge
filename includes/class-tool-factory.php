@@ -354,7 +354,12 @@ final class Tool_Factory {
 				$tags[] = 'dry_run';
 			}
 			$result = self::truncate_description( $base ) . ( empty( $tags ) ? '' : ' [' . implode( ', ', $tags ) . ']' );
-			return $destructive && $has_confirm ? $result . ' FLOW: confirm:true -> preview -> user_confirmed:true + confirmation_token' : $result;
+			if ( $destructive && $has_confirm ) {
+				$result .= $has_dry_run
+					? ' FLOW: confirm:true -> preview -> show user; a bare request is not approval; on explicit approval -> user_confirmed:true + confirmation_token'
+					: ' FLOW: confirm:true -> token, no preview available -> describe operation; a bare request is not approval; on explicit approval -> user_confirmed:true + confirmation_token';
+			}
+			return $result;
 		}
 
 		$category = method_exists( $ability, 'get_category' ) ? str_replace( array( 'mainwp-', '-' ), array( '', ' ' ), (string) $ability->get_category() ) : '';
@@ -370,7 +375,11 @@ final class Tool_Factory {
 			$result .= ' Write operation.';
 		}
 		if ( $destructive && $has_confirm ) {
-			$result .= "\n\nCONFIRMATION FLOW: 1) Call with confirm:true. 2) Show the preview or exact operation to the user. 3) After explicit approval, call with user_confirmed:true and the returned confirmation_token.";
+			$result .= "\n\nCONFIRMATION FLOW: ";
+			$result .= $has_dry_run
+				? '1) Call with confirm:true to preview what will be affected. 2) Show the preview to the user and ask for confirmation. '
+				: '1) Call with confirm:true to receive a confirmation token (no preview available). 2) Describe the operation to the user and ask for confirmation. ';
+			$result .= '3) If confirmed, call again with user_confirmed:true and the returned confirmation_token. A bare request for the operation is not approval: require explicit prior authorization to proceed through confirmation, or an approving reply after step 2.';
 		}
 		return $result;
 	}

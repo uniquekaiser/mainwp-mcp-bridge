@@ -3,7 +3,7 @@
  * Plugin Name: MainWP MCP Bridge
  * Plugin URI:  https://github.com/uniquekaiser/mainwp-mcp-bridge
  * Description: Unofficial community bridge exposing MainWP AI abilities through existing or dedicated MCP connections.
- * Version:     0.3.0
+ * Version:     0.4.0
  * Requires at least: 6.9
  * Requires PHP: 7.4
  * Requires Plugins: mainwp
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MAINWP_MCP_BRIDGE_VERSION', '0.3.0' );
+define( 'MAINWP_MCP_BRIDGE_VERSION', '0.4.0' );
 define( 'MAINWP_MCP_BRIDGE_FILE', __FILE__ );
 define( 'MAINWP_MCP_BRIDGE_DIR', plugin_dir_path( __FILE__ ) );
 

@@ -75,5 +75,6 @@ require_once dirname( __DIR__ ) . '/includes/class-dependencies.php';
 require_once dirname( __DIR__ ) . '/includes/class-policy.php';
 require_once dirname( __DIR__ ) . '/includes/class-rate-limiter.php';
 require_once dirname( __DIR__ ) . '/includes/class-confirmation-store.php';
+require_once dirname( __DIR__ ) . '/includes/class-responses.php';
 require_once dirname( __DIR__ ) . '/includes/class-tool-factory.php';
 require_once dirname( __DIR__ ) . '/includes/class-ability-exposure.php';

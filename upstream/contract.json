@@ -2,14 +2,15 @@
   "format_version": 1,
   "upstream": {
     "package": "@mainwp/mcp",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "repository": "mainwp/mainwp-mcp",
-    "source_sha256": "777D019A0CB89FC2F3D80F29FCD227F827C1E4D312D2F4767ECE14AF42450F8E",
-    "source_file_count": 39,
+    "source_sha256": "09D895F096BA5ACFF485B5F05E61B9719E866B962AC1F13C0884CA23E1013615",
+    "source_file_count": 40,
     "provenance": {
-      "kind": "zip",
-      "input": "mainwp-mcp-1.1.0.zip",
-      "zip_sha256": "3D50AF6F8B099DA0635D8B3C09BD2B3FCFA783E5338083334DE360353445F29E"
+      "kind": "github-tag",
+      "input": "v1.2.0",
+      "repository": "mainwp/mainwp-mcp",
+      "zip_sha256": "C98EB59027C302C19A4BCBC83C52314F64645D8DAB1435F33D0DA7D5A04859A0"
     }
   },
   "settings": {
@@ -169,7 +170,7 @@
         ]
       },
       "tool-schema.ts": {
-        "sha256": "E3329199C5A11302CC07674DE5B6ED2F037A6699E3C1C8A9E00AC75EF06CFE00",
+        "sha256": "E1E8CA89A3686144B377A24B2C80A0B46B767DDD7B1198E38833B4DF0A201B74",
         "exports": [
           "abilityToTool",
           "buildSafetyTags",
@@ -184,7 +185,7 @@
         ]
       },
       "confirmation-responses.ts": {
-        "sha256": "B6A8A325FA37EAF4530FDCF6BC6A28F5B8B1776A77C0A4103B609929712026D7",
+        "sha256": "BDA136A04556994007441D16F3E09680860581A951392A890F09560AD5EACD55",
         "exports": [
           "buildConfirmationRequiredResponse",
           "buildConfirmationUnsupportedResponse",
@@ -259,7 +260,7 @@
         "trackSessionData"
       ]
     },
-    "fingerprint": "361F4F41C6A218EF21DE5D52E63BEB5A4B6EC5278D51F20BC572F68D3E4A7144"
+    "fingerprint": "A9291878D0045210815073A5196A0A66A19382763A8202B3BD1CB127BAFB2489"
   },
   "reference_tests": {
     "upstream_passing": 664,

@@ -1,19 +1,116 @@
 {
   "format_version": 1,
-  "upstream_version": "1.1.0",
+  "upstream_version": "1.2.0",
   "compatibility": {
-    "status": "compatible",
-    "change_kind": "data_only",
+    "status": "incompatible",
+    "change_kind": "critical_behavior",
     "changed": [
-      "settings"
+      "upstream",
+      "critical_behavior"
     ],
-    "changed_symbols": {},
-    "required_php_parity_tests": []
+    "changed_symbols": {
+      "old": {
+        "naming.ts": [
+          "abilityNameToToolName"
+        ],
+        "policy.ts": [
+          "classifyDestructive",
+          "decidePolicy",
+          "declaresUsableBooleanParam",
+          "isToolAllowed"
+        ],
+        "tool-schema.ts": [
+          "abilityToTool",
+          "buildSafetyTags",
+          "generateInstructions"
+        ],
+        "confirmation.ts": [
+          "clearPendingPreviews",
+          "handleConfirmationFlow"
+        ],
+        "confirmation-responses.ts": [
+          "buildConfirmationRequiredResponse",
+          "buildConfirmationUnsupportedResponse",
+          "buildConflictingParametersResponse",
+          "buildDryRunNotSupportedResponse",
+          "buildNoChangeResponse",
+          "buildNoPreviewAvailableResponse",
+          "buildPreviewExpiredResponse",
+          "buildPreviewRequiredResponse",
+          "buildSafeModeBlockedResponse"
+        ],
+        "tools.ts": [
+          "clearToolsCache",
+          "executeTool",
+          "getTools"
+        ],
+        "session.ts": [
+          "formatBytes",
+          "getSessionDataUsage",
+          "isNoOpError",
+          "resetSessionData",
+          "trackSessionData"
+        ]
+      },
+      "next": {
+        "naming.ts": [
+          "abilityNameToToolName"
+        ],
+        "policy.ts": [
+          "classifyDestructive",
+          "decidePolicy",
+          "declaresUsableBooleanParam",
+          "isToolAllowed"
+        ],
+        "tool-schema.ts": [
+          "abilityToTool",
+          "buildSafetyTags",
+          "generateInstructions"
+        ],
+        "confirmation.ts": [
+          "clearPendingPreviews",
+          "handleConfirmationFlow"
+        ],
+        "confirmation-responses.ts": [
+          "buildConfirmationRequiredResponse",
+          "buildConfirmationUnsupportedResponse",
+          "buildConflictingParametersResponse",
+          "buildDryRunNotSupportedResponse",
+          "buildNoChangeResponse",
+          "buildNoPreviewAvailableResponse",
+          "buildPreviewExpiredResponse",
+          "buildPreviewRequiredResponse",
+          "buildSafeModeBlockedResponse"
+        ],
+        "tools.ts": [
+          "clearToolsCache",
+          "executeTool",
+          "getTools"
+        ],
+        "session.ts": [
+          "formatBytes",
+          "getSessionDataUsage",
+          "isNoOpError",
+          "resetSessionData",
+          "trackSessionData"
+        ]
+      }
+    },
+    "required_php_parity_tests": [
+      "Tool name mapping and secondary namespace encoding",
+      "Blocked/allowlist, safe-mode, and confirmation precedence",
+      "Fail-closed destructive classification and usable boolean detection",
+      "Standard/compact tool schemas, annotations, and safety descriptions",
+      "Cross-request preview/token/expiry/replay/argument-swap behavior",
+      "Idempotent no-op normalization and error codes"
+    ]
   },
   "source": {
-    "kind": "zip",
-    "input": "mainwp-mcp-1.1.0.zip",
-    "zip_sha256": "3D50AF6F8B099DA0635D8B3C09BD2B3FCFA783E5338083334DE360353445F29E"
+    "kind": "github-tag",
+    "input": "v1.2.0",
+    "repository": "mainwp/mainwp-mcp",
+    "zip_sha256": "C98EB59027C302C19A4BCBC83C52314F64645D8DAB1435F33D0DA7D5A04859A0"
   },
-  "contract_sha256": "B3AA5C05522F865A4E8859526ADF2F7CAF9787FC62B6A3298AFD258564969AE1"
+  "contract_sha256": "A0ADDC316F3D48D6E79156A30DD78D6B8F4EC06930263F6502ED2A1C931F9933",
+  "accepted_critical_behavior": true
 }

@@ -4,7 +4,7 @@ Tags: mainwp, mcp, ai, automation, abilities-api
 Requires at least: 6.9
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -62,9 +62,11 @@ Version 0.2.0 and later check public GitHub Releases through WordPress's normal 
 
 == Changelog ==
 
-= Unreleased =
+= 0.4.0 =
 * [IMPROVE] Let Dashboard add-ons append validated ability namespaces at runtime for dedicated and shared-server exposure.
 * [IMPROVE] Clarify that this is an unofficial community project and route feedback, bugs, and support requests to GitHub Issues.
+* [SECURITY] Require destructive-tool guidance to treat the original operation request as distinct from explicit approval after the user sees the preview or operation description.
+* [DEV] Add reviewed critical-contract acceptance and twice-weekly Monday/Friday checks for compatible upstream changes.
 
 = 0.3.0 =
 * [NEW] Add existing-server, dedicated-server, and combined exposure modes.

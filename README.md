@@ -220,9 +220,10 @@ The static synchronizer accepts a release ZIP, extracted directory, or GitHub ta
 ```powershell
 node tools/sync-upstream.mjs C:\path\to\mainwp-mcp.zip --check
 node tools/sync-upstream.mjs vNEXT --write
+node tools/sync-upstream.mjs vNEXT --write --accept-critical # only after parity review and tests
 ```
 
-Compatible data-only changes can regenerate the committed contract. Changes to policy, confirmation, naming, or schema behavior fail closed and produce a machine-readable report for human or AI-assisted review. See [PORTING.md](PORTING.md).
+Compatible data-only changes can regenerate the committed contract. Changes to policy, confirmation, naming, or schema behavior fail closed and produce a machine-readable report for human or AI-assisted review. After the required PHP parity work and tests, maintainers can explicitly accept the reviewed critical fingerprint; scheduled automation cannot do so. The repository checks releases every Monday and Friday. See [PORTING.md](PORTING.md).
 
 ## Development
 
@@ -230,7 +231,7 @@ Compatible data-only changes can regenerate the committed contract. Changes to p
 composer install
 composer test
 npm run build
-python tools/inspect-dist.py dist/mainwp-mcp-bridge-0.3.0.zip
+python tools/inspect-dist.py dist/mainwp-mcp-bridge-0.4.0.zip
 ```
 
 The release ZIP contains runtime PHP, the single production update dependency and its license, assets, the generated PHP contract, and end-user documentation. It excludes development dependencies, source archives, tests, CI configuration, and development tooling.

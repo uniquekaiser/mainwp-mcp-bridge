@@ -13,9 +13,10 @@ import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 const mode = args.includes('--write') ? 'write' : 'check';
+const acceptCritical = args.includes('--accept-critical');
 const positional = args.filter(value => !value.startsWith('--'));
-if (positional.length !== 1) {
-  console.error('Usage: node tools/sync-upstream.mjs <zip|directory|github-tag> [--check|--write]');
+if (positional.length !== 1 || (acceptCritical && mode !== 'write')) {
+  console.error('Usage: node tools/sync-upstream.mjs <zip|directory|github-tag> [--check|--write [--accept-critical]]');
   process.exit(64);
 }
 
@@ -267,18 +268,20 @@ try {
   const phpPath = path.join(projectRoot, 'generated', 'upstream-contract.php');
   const reportPath = path.join(projectRoot, 'upstream', 'port-report.json');
   const oldContract = fs.existsSync(jsonPath) ? JSON.parse(readText(jsonPath)) : null;
+  const compatibility = compare(oldContract, contract);
   const report = {
     format_version: 1,
     upstream_version: contract.upstream.version,
-    compatibility: compare(oldContract, contract),
+    compatibility,
     source: contract.upstream.provenance,
     contract_sha256: fingerprint(contract),
+    accepted_critical_behavior: acceptCritical && compatibility.status === 'incompatible',
   };
 
   if (mode === 'write') {
     fs.mkdirSync(path.dirname(reportPath), { recursive: true });
     fs.writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
-    if (report.compatibility.status === 'incompatible') {
+    if (report.compatibility.status === 'incompatible' && !acceptCritical) {
       console.error(JSON.stringify(report, null, 2));
       process.exitCode = 2;
     } else {
