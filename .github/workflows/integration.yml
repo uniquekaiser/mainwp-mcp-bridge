@@ -76,7 +76,7 @@ jobs:
         shell: bash
         run: |
           cp -R "$GITHUB_WORKSPACE" /tmp/wp/wp-content/plugins/mainwp-mcp-bridge
-          rm -rf /tmp/wp/wp-content/plugins/mainwp-mcp-bridge/vendor /tmp/wp/wp-content/plugins/mainwp-mcp-bridge/dist
+          rm -rf /tmp/wp/wp-content/plugins/mainwp-mcp-bridge/.git /tmp/wp/wp-content/plugins/mainwp-mcp-bridge/vendor /tmp/wp/wp-content/plugins/mainwp-mcp-bridge/dist
           composer install --working-dir=/tmp/wp/wp-content/plugins/mainwp-mcp-bridge --no-dev --no-interaction --prefer-dist
           wp plugin activate mainwp-mcp-bridge --path=/tmp/wp
           APP_PASSWORD=$(wp user application-password create admin ci-smoke --path=/tmp/wp --porcelain)
