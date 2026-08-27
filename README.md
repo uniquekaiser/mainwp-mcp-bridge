@@ -35,6 +35,7 @@ Benefits include:
 - **Automation-ready authentication:** remote clients use standard WordPress Application Passwords over HTTPS; the plugin stores no client credentials.
 - **Controlled exposure:** administrators can configure namespaces, allowlists, blocklists, safe mode, schema verbosity, and per-user rate limits.
 - **Dashboard updates:** future releases are discovered and installed through the normal WordPress Plugins screen using the exact packaged GitHub Release asset.
+- **WordPress 7.1 ready:** dedicated tools use Core's client-safe JSON Schema preparation when available, while the bridge retains its WordPress 6.9 minimum.
 
 ## Architecture
 
@@ -148,7 +149,7 @@ Dashboard add-ons can append a live namespace through `mainwp_mcp_bridge_ability
 - Blocked or non-allowlisted tools disappear from discovery, invocation, and generated help.
 - Authorization remains delegated to each underlying MainWP ability after bridge-only control arguments are removed.
 
-The generated contract records expected schemas and behavior for testing and drift detection. It never replaces live discovery.
+The generated contract records expected schemas and behavior for testing and drift detection. It never replaces live discovery. On WordPress 7.1+, the bridge passes live Ability schemas through `wp_prepare_json_schema_for_client()` before publishing dedicated MCP declarations, removing server-only schema details and normalizing required fields for AI clients. Older supported WordPress versions retain the established schema path.
 
 ## Safety model
 
@@ -231,7 +232,7 @@ Compatible data-only changes can regenerate the committed contract. Changes to p
 composer install
 composer test
 npm run build
-python tools/inspect-dist.py dist/mainwp-mcp-bridge-0.4.0.zip
+python tools/inspect-dist.py dist/mainwp-mcp-bridge-0.4.1.zip
 ```
 
 The release ZIP contains runtime PHP, the single production update dependency and its license, assets, the generated PHP contract, and end-user documentation. It excludes development dependencies, source archives, tests, CI configuration, and development tooling.

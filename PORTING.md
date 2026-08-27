@@ -37,6 +37,10 @@ Read `compatibility.changed_symbols` and `required_php_parity_tests` in the repo
 
 If the change cannot be represented safely through live WordPress Abilities, stop and request architecture review. Do not copy MainWP business logic or vendor MCP Adapter source into this plugin.
 
+### MainWP MCP 1.3.0 review
+
+The 1.3.0 upstream change adds interactive first-run credential setup and degraded remote-connection recovery to the standalone Node server. Those connection concerns do not apply to this bridge because MainWP Ability discovery and execution are local and in-process, and remote clients authenticate to WordPress itself. The reviewed naming and policy changes only reserve the Node setup-tool names and widen TypeScript policy input types; they do not change the bridge's MainWP tool mapping, safety precedence, confirmation protocol, or no-op contract. The 1.3.0 fingerprint is therefore accepted as an intentional, tested contract baseline without porting Node credential storage or setup tools into WordPress.
+
 ## 4. Required verification
 
 - PHP syntax on PHP 7.4+.

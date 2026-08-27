@@ -2,6 +2,12 @@
 
 All notable changes to MainWP MCP Bridge are documented here.
 
+## [0.4.1] - 2026-08-27
+
+- [COMPAT] Verify WordPress 7.1 compatibility and use its client-safe JSON Schema preparation API for dedicated MCP tool declarations while retaining WordPress 6.9 and 7.0 support.
+- [FIX] Keep Git/source development checkouts out of the automatic Dashboard update path; packaged release installations continue to receive updates normally.
+- [DEV] Add an explicit WordPress 7.1 integration target and refresh the reviewed compatibility fixtures without changing the bridge's local execution or credential model.
+
 ## [0.4.0] - 2026-08-06
 
 - [IMPROVE] Allow Dashboard add-ons to append validated ability namespaces at runtime for dedicated and shared-server exposure.
@@ -33,5 +39,6 @@ All notable changes to MainWP MCP Bridge are documented here.
 
 [0.3.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.3.0
 [0.4.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.4.0
+[0.4.1]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.4.1
 [0.2.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.2.0
 [0.1.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.1.0

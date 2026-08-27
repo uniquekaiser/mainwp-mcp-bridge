@@ -46,7 +46,7 @@ $valid = is_object( $row )
 	&& $expected === $result['new_version']
 	&& \MainWP\MCP\Bridge\GitHub_Updater::is_release_asset_name( $asset )
 	&& false !== strpos( $package, '/releases/download/v' . $expected . '/' )
-	&& 1 === preg_match( '/^7\.0(?:\.\d+)?$/', $result['tested'] )
+	&& 1 === preg_match( '/^7\.1(?:\.\d+)?$/', $result['tested'] )
 	&& '7.4' === $result['requires_php']
 	&& '' !== $result['icon_svg'];
 

@@ -71,6 +71,10 @@ const tools = await rpc('tools/list');
 assert.ok(tools.tools.length >= 62, `Expected at least 62 MainWP tools, received ${tools.tools.length}`);
 assert.ok(tools.tools.some(tool => tool.name === 'list_sites_v1'));
 assert.ok(tools.tools.some(tool => tool.name === 'delete_site_v1' && tool.annotations?.destructiveHint === true));
+const serializedSchemas = JSON.stringify(tools.tools.map(tool => tool.inputSchema));
+assert.ok(!serializedSchemas.includes('sanitize_callback'), 'MCP schemas must not expose sanitize_callback');
+assert.ok(!serializedSchemas.includes('validate_callback'), 'MCP schemas must not expose validate_callback');
+assert.ok(!serializedSchemas.includes('arg_options'), 'MCP schemas must not expose arg_options');
 
 const resources = await rpc('resources/list');
 assert.deepEqual(resources.resources.map(resource => resource.uri).sort(), ['mainwp://abilities', 'mainwp://categories', 'mainwp://help', 'mainwp://status']);

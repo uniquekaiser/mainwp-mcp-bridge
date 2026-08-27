@@ -37,4 +37,17 @@ final class GitHubUpdaterTest extends TestCase {
 		);
 		self::assertSame( array(), GitHub_Updater::latest_release_only( array( 'branch' => $tag ) ) );
 	}
+
+	public function test_git_checkout_is_not_treated_as_a_distribution(): void {
+		$root = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'mainwp-mcp-bridge-updater-' . uniqid();
+		self::assertTrue( mkdir( $root . DIRECTORY_SEPARATOR . '.git', 0777, true ) );
+
+		try {
+			self::assertFalse( GitHub_Updater::is_distribution_install( $root ) );
+			self::assertTrue( GitHub_Updater::is_distribution_install( $root . '-package' ) );
+		} finally {
+			rmdir( $root . DIRECTORY_SEPARATOR . '.git' );
+			rmdir( $root );
+		}
+	}
 }

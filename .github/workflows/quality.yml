@@ -82,7 +82,7 @@ jobs:
       - uses: wordpress/plugin-check-action@v1
         with:
           build-dir: './plugin-check-build/mainwp-mcp-bridge'
-          wp-version: latest
+          wp-version: '7.1'
           exclude-checks: plugin_review_phpcs
           ignore-codes: |
             plugin_updater_detected

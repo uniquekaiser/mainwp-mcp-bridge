@@ -2,9 +2,9 @@
 Contributors: synergetic
 Tags: mainwp, mcp, ai, automation, abilities-api
 Requires at least: 6.9
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.0
+Stable tag: 0.4.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -61,6 +61,11 @@ MCP Adapter 0.5 does not expose them. Use `get_site_v1` and `mainwp://help`.
 Version 0.2.0 and later check public GitHub Releases through WordPress's normal update system. Only the versioned MainWP MCP Bridge distribution ZIP is accepted. No GitHub token is required or stored.
 
 == Changelog ==
+
+= 0.4.1 =
+* [COMPAT] Verify WordPress 7.1 compatibility and prepare live Ability schemas with the new client-safe JSON Schema API before publishing dedicated MCP tools.
+* [FIX] Keep Git/source development checkouts out of the automatic Dashboard update path; packaged release installations continue to receive updates normally.
+* [DEV] Add an explicit WordPress 7.1 integration target and refresh the reviewed compatibility fixtures without changing the bridge's local execution or credential model.
 
 = 0.4.0 =
 * [IMPROVE] Let Dashboard add-ons append validated ability namespaces at runtime for dedicated and shared-server exposure.

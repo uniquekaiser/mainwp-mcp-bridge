@@ -16,3 +16,4 @@ parameters:
         - tests/phpstan/bootstrap.php
     scanFiles:
         - tests/phpstan/mcp-adapter-stubs.php
+        - tests/phpstan/wordpress-7-1-stubs.php

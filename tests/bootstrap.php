@@ -5,13 +5,15 @@ declare( strict_types=1 );
 
 define( 'MINUTE_IN_SECONDS', 60 );
 
-$GLOBALS['mmb_options']        = array();
-$GLOBALS['mmb_transients']     = array();
-$GLOBALS['mmb_settings_error'] = array();
-$GLOBALS['mmb_uuid_counter']   = 0;
-$GLOBALS['mmb_abilities']      = array();
-$GLOBALS['mmb_current_user_id'] = 1;
-$GLOBALS['mmb_filters']        = array();
+$GLOBALS['mmb_options']                  = array();
+$GLOBALS['mmb_transients']               = array();
+$GLOBALS['mmb_settings_error']           = array();
+$GLOBALS['mmb_uuid_counter']             = 0;
+$GLOBALS['mmb_abilities']                = array();
+$GLOBALS['mmb_current_user_id']          = 1;
+$GLOBALS['mmb_filters']                  = array();
+$GLOBALS['mmb_prepared_schema_calls']    = 0;
+$GLOBALS['mmb_prepared_schema_override'] = null;
 
 class WP_Error {
 	/** @var string */
@@ -47,12 +49,16 @@ function wp_json_encode( $value, int $flags = 0 ) { return json_encode( $value, 
 function wp_generate_uuid4(): string { ++$GLOBALS['mmb_uuid_counter']; return sprintf( '00000000-0000-4000-8000-%012d', $GLOBALS['mmb_uuid_counter'] ); }
 function get_current_blog_id(): int { return 1; }
 function home_url( string $path = '' ): string { return 'https://dashboard.example.test' . $path; }
-function get_bloginfo( string $show = '' ): string { return '6.9'; }
+function get_bloginfo( string $show = '' ): string { return '7.1'; }
 function is_multisite(): bool { return false; }
 function wp_strip_all_tags( string $value ): string { return strip_tags( $value ); }
 function get_current_user_id(): int { return (int) $GLOBALS['mmb_current_user_id']; }
 function wp_get_ability( string $name ) { return $GLOBALS['mmb_abilities'][ $name ] ?? null; }
 function wp_get_abilities(): array { return $GLOBALS['mmb_abilities']; }
+function wp_prepare_json_schema_for_client( array $schema, string $schema_profile = 'draft-04' ): array {
+	++$GLOBALS['mmb_prepared_schema_calls'];
+	return is_array( $GLOBALS['mmb_prepared_schema_override'] ) ? $GLOBALS['mmb_prepared_schema_override'] : $schema;
+}
 function add_filter( string $hook, callable $callback, int $priority = 10, int $accepted_args = 1 ): bool {
 	$GLOBALS['mmb_filters'][ $hook ][ $priority ][] = array( $callback, $accepted_args );
 	return true;

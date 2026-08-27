@@ -286,7 +286,14 @@ final class Tool_Factory {
 
 	/** @param mixed $raw @return array<string, mixed> */
 	private static function input_schema( $raw ): array {
-		$raw        = is_array( $raw ) ? $raw : array();
+		$raw = is_array( $raw ) ? $raw : array();
+		if ( function_exists( 'wp_prepare_json_schema_for_client' ) ) {
+			$prepared = wp_prepare_json_schema_for_client( $raw );
+			if ( is_array( $prepared ) ) {
+				$raw = $prepared;
+			}
+		}
+
 		$properties = isset( $raw['properties'] ) && is_array( $raw['properties'] ) ? $raw['properties'] : array();
 		$clean      = array();
 		foreach ( $properties as $name => $property ) {

@@ -12,14 +12,15 @@ namespace MainWP\MCP\Bridge;
 use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 
 final class GitHub_Updater {
-	public const REPOSITORY_URL      = 'https://github.com/uniquekaiser/mainwp-mcp-bridge/';
-	public const RELEASE_ASSET_REGEX = '/^mainwp-mcp-bridge-\d+\.\d+\.\d+\.zip$/i';
+	public const REPOSITORY_URL              = 'https://github.com/uniquekaiser/mainwp-mcp-bridge/';
+	public const RELEASE_ASSET_REGEX         = '/^mainwp-mcp-bridge-\d+\.\d+\.\d+\.zip$/i';
+	private const DISTRIBUTION_GIT_DIRECTORY = '.git';
 
 	/** @var object|null */
 	private static $checker = null;
 
 	public static function init(): void {
-		if ( null !== self::$checker ) {
+		if ( null !== self::$checker || ! self::is_distribution_install() ) {
 			return;
 		}
 
@@ -84,6 +85,11 @@ final class GitHub_Updater {
 
 	public static function is_release_asset_name( string $name ): bool {
 		return 1 === preg_match( self::RELEASE_ASSET_REGEX, $name );
+	}
+
+	public static function is_distribution_install( ?string $directory = null ): bool {
+		$directory = null === $directory ? MAINWP_MCP_BRIDGE_DIR : $directory;
+		return ! file_exists( rtrim( $directory, '/\\' ) . DIRECTORY_SEPARATOR . self::DISTRIBUTION_GIT_DIRECTORY );
 	}
 
 	public static function missing_library_notice(): void {
