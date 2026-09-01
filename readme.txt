@@ -4,7 +4,7 @@ Tags: mainwp, mcp, ai, automation, abilities-api
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.1
+Stable tag: 0.4.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -61,6 +61,12 @@ MCP Adapter 0.5 does not expose them. Use `get_site_v1` and `mainwp://help`.
 Version 0.2.0 and later check public GitHub Releases through WordPress's normal update system. Only the versioned MainWP MCP Bridge distribution ZIP is accepted. No GitHub token is required or stored.
 
 == Changelog ==
+
+= 0.4.2 =
+* [FIX] Restore dependency health and dedicated endpoint registration with Novamira 1.11.6+ and its scoped bundled MCP Adapter 0.6.1 runtime.
+* [SECURITY] Apply shared-server policy controls through both standalone and Novamira Adapter execution hooks.
+* [COMPAT] Build dedicated MCP components from the selected provider without bundling or forking adapter code.
+* [DEV] Add regression coverage for standalone, Novamira-scoped, and combined provider installations.
 
 = 0.4.1 =
 * [COMPAT] Verify WordPress 7.1 compatibility and prepare live Ability schemas with the new client-safe JSON Schema API before publishing dedicated MCP tools.

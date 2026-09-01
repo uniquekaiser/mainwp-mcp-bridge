@@ -2,6 +2,13 @@
 
 All notable changes to MainWP MCP Bridge are documented here.
 
+## [0.4.2] - 2026-09-02
+
+- [FIX] Restore dependency health and dedicated endpoint registration with Novamira 1.11.6+ and its scoped bundled MCP Adapter 0.6.1 runtime.
+- [SECURITY] Attach allow/block, safe-mode, confirmation, permission, and rate-limit enforcement to both standalone and Novamira shared-server execution hooks.
+- [COMPAT] Build dedicated tools, resources, prompts, and transport classes from the selected adapter provider without bundling, aliasing, or forking adapter code.
+- [DEV] Add provider-matrix regression coverage for standalone, Novamira-scoped, and combined installations.
+
 ## [0.4.1] - 2026-08-27
 
 - [COMPAT] Verify WordPress 7.1 compatibility and use its client-safe JSON Schema preparation API for dedicated MCP tool declarations while retaining WordPress 6.9 and 7.0 support.
@@ -37,8 +44,9 @@ All notable changes to MainWP MCP Bridge are documented here.
 - [SECURITY] Require fail-closed destructive classification, safe mode, policy filtering, rate limiting, and one-time confirmation tokens.
 - [DEV] Add contract drift detection, automated compatibility checks, test workflows, and portable release packaging.
 
-[0.3.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.3.0
-[0.4.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.4.0
+[0.4.2]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.4.2
 [0.4.1]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.4.1
+[0.4.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.4.0
+[0.3.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.3.0
 [0.2.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.2.0
 [0.1.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.1.0

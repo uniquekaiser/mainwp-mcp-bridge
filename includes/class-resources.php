@@ -10,8 +10,12 @@ declare( strict_types=1 );
 namespace MainWP\MCP\Bridge;
 
 final class Resources {
-	/** @param array<string, mixed> $settings @return array<int, object> */
-	public static function build( array $settings ): array {
+	/**
+	 * @param array<string, mixed> $settings Bridge settings.
+	 * @param string               $component_namespace Adapter component namespace.
+	 * @return array<int, object>
+	 */
+	public static function build( array $settings, string $component_namespace = 'WP\\MCP' ): array {
 		$definitions = array(
 			array(
 				'uri'         => 'mainwp://abilities',
@@ -43,10 +47,16 @@ final class Resources {
 			),
 		);
 
+		$resource_class = trim( $component_namespace, '\\' ) . '\\Domain\\Resources\\McpResource';
+		if ( ! is_callable( array( $resource_class, 'fromArray' ) ) ) {
+			return array();
+		}
+
 		$result = array();
 		foreach ( $definitions as $definition ) {
 			$handler  = $definition['handler'];
-			$resource = \WP\MCP\Domain\Resources\McpResource::fromArray(
+			$resource = call_user_func(
+				array( $resource_class, 'fromArray' ),
 				array(
 					'uri'         => $definition['uri'],
 					'name'        => $definition['name'],

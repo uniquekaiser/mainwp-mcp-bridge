@@ -17,9 +17,10 @@ final class Tool_Factory {
 	 * Discover on every server build; no runtime ability inventory is committed.
 	 *
 	 * @param array<string, mixed> $settings
+	 * @param string               $component_namespace Adapter component namespace.
 	 * @return array<int, object>
 	 */
-	public static function build( array $settings ): array {
+	public static function build( array $settings, string $component_namespace = 'WP\\MCP' ): array {
 		self::$build_errors = array();
 		$tools              = array();
 		foreach ( self::discover( $settings ) as $ability ) {
@@ -29,7 +30,7 @@ final class Tool_Factory {
 				continue;
 			}
 
-			$tool = self::from_ability( $ability, $tool_name, $settings );
+			$tool = self::from_ability( $ability, $tool_name, $settings, $component_namespace );
 			if ( is_wp_error( $tool ) ) {
 				self::$build_errors[] = $name . ': ' . $tool->get_error_message();
 				continue;
@@ -75,8 +76,14 @@ final class Tool_Factory {
 		return str_replace( '-', '_', $namespace ) . '__' . $slug;
 	}
 
-	/** @param object $ability @param array<string, mixed> $settings @return object|\WP_Error */
-	private static function from_ability( $ability, string $tool_name, array $settings ) {
+	/**
+	 * @param object               $ability Ability object.
+	 * @param string               $tool_name Tool name.
+	 * @param array<string, mixed> $settings Bridge settings.
+	 * @param string               $component_namespace Adapter component namespace.
+	 * @return object|\WP_Error
+	 */
+	private static function from_ability( $ability, string $tool_name, array $settings, string $component_namespace ) {
 		$meta        = is_array( $ability->get_meta() ) ? $ability->get_meta() : array();
 		$annotations = isset( $meta['annotations'] ) && is_array( $meta['annotations'] ) ? $meta['annotations'] : array();
 		$schema      = self::input_schema( $ability->get_input_schema() );
@@ -126,7 +133,12 @@ final class Tool_Factory {
 			},
 		);
 
-		return \WP\MCP\Domain\Tools\McpTool::fromArray( $config );
+		$tool_class = trim( $component_namespace, '\\' ) . '\\Domain\\Tools\\McpTool';
+		if ( ! is_callable( array( $tool_class, 'fromArray' ) ) ) {
+			return new \WP_Error( 'mainwp_mcp_tool_class_missing', 'The active MCP Adapter does not provide a compatible McpTool class.' );
+		}
+
+		return call_user_func( array( $tool_class, 'fromArray' ), $config );
 	}
 
 	/**

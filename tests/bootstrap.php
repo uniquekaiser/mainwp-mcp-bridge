@@ -3,7 +3,12 @@
 
 declare( strict_types=1 );
 
+require_once __DIR__ . '/fixtures/mcp-provider-stubs.php';
+
 define( 'MINUTE_IN_SECONDS', 60 );
+define( 'MAINWP_MCP_BRIDGE_VERSION', '0.4.2-test' );
+define( 'MAINWP_MCP_BRIDGE_FILE', dirname( __DIR__ ) . '/mainwp-mcp-plugin.php' );
+define( 'MAINWP_VERSION', '6.1.8' );
 
 $GLOBALS['mmb_options']                  = array();
 $GLOBALS['mmb_transients']               = array();
@@ -59,9 +64,18 @@ function wp_prepare_json_schema_for_client( array $schema, string $schema_profil
 	++$GLOBALS['mmb_prepared_schema_calls'];
 	return is_array( $GLOBALS['mmb_prepared_schema_override'] ) ? $GLOBALS['mmb_prepared_schema_override'] : $schema;
 }
-function add_filter( string $hook, callable $callback, int $priority = 10, int $accepted_args = 1 ): bool {
+function add_filter( string $hook, $callback, int $priority = 10, int $accepted_args = 1 ): bool {
 	$GLOBALS['mmb_filters'][ $hook ][ $priority ][] = array( $callback, $accepted_args );
 	return true;
+}
+function add_action( string $hook, $callback, int $priority = 10, int $accepted_args = 1 ): bool {
+	return add_filter( $hook, $callback, $priority, $accepted_args );
+}
+function plugin_basename( string $file ): string {
+	return basename( dirname( $file ) ) . '/' . basename( $file );
+}
+function do_action( string $hook, ...$args ): void {
+	$GLOBALS['mmb_actions'][ $hook ][] = $args;
 }
 function apply_filters( string $hook, $value, ...$args ) {
 	if ( empty( $GLOBALS['mmb_filters'][ $hook ] ) ) return $value;
@@ -84,3 +98,6 @@ require_once dirname( __DIR__ ) . '/includes/class-confirmation-store.php';
 require_once dirname( __DIR__ ) . '/includes/class-responses.php';
 require_once dirname( __DIR__ ) . '/includes/class-tool-factory.php';
 require_once dirname( __DIR__ ) . '/includes/class-ability-exposure.php';
+require_once dirname( __DIR__ ) . '/includes/class-prompts.php';
+require_once dirname( __DIR__ ) . '/includes/class-resources.php';
+require_once dirname( __DIR__ ) . '/includes/class-plugin.php';

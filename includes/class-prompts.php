@@ -10,12 +10,21 @@ declare( strict_types=1 );
 namespace MainWP\MCP\Bridge;
 
 final class Prompts {
-	/** @return array<int, object> */
-	public static function build(): array {
+	/**
+	 * @param string $component_namespace Adapter component namespace.
+	 * @return array<int, object>
+	 */
+	public static function build( string $component_namespace = 'WP\\MCP' ): array {
+		$prompt_class = trim( $component_namespace, '\\' ) . '\\Domain\\Prompts\\McpPrompt';
+		if ( ! is_callable( array( $prompt_class, 'fromArray' ) ) ) {
+			return array();
+		}
+
 		$result = array();
 		foreach ( self::definitions() as $definition ) {
 			$name   = $definition['name'];
-			$prompt = \WP\MCP\Domain\Prompts\McpPrompt::fromArray(
+			$prompt = call_user_func(
+				array( $prompt_class, 'fromArray' ),
 				array(
 					'name'        => $name,
 					'title'       => $definition['title'],

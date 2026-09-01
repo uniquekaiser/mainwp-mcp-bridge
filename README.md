@@ -67,7 +67,7 @@ flowchart LR
 | MainWP MCP Bridge | Publishes selected MainWP abilities to an existing server and/or builds the dedicated server with direct tools, prompts, resources, and confirmation tokens. |
 | AI client | Connects with an authorized WordPress user and decides which exposed tools to call. |
 
-For existing-server mode, the bridge uses WordPress's supported `wp_register_ability_args` filter to add `mcp.public` metadata only to policy-selected MainWP abilities. The adapter's own `discover-abilities`, `get-ability-info`, and `execute-ability` tools then expose them without another endpoint. For dedicated mode, the bridge registers a separate server through `WP\MCP\Core\McpAdapter::create_server()`. It does not fork the adapter or replace existing Novamira routes.
+For existing-server mode, the bridge uses WordPress's supported `wp_register_ability_args` filter to add `mcp.public` metadata only to policy-selected MainWP abilities. The adapter's own `discover-abilities`, `get-ability-info`, and `execute-ability` tools then expose them without another endpoint. For dedicated mode, the bridge detects the active provider and registers a separate server through that provider's compatible `McpAdapter::create_server()` API. Standalone and Novamira-scoped class namespaces and hook families are handled independently; the bridge does not alias or fork adapter code or replace existing Novamira routes.
 
 ## Requirements
 
@@ -76,7 +76,7 @@ For existing-server mode, the bridge uses WordPress's supported `wp_register_abi
 - MainWP Dashboard 6.0 or newer
 - MCP Adapter 0.5 or newer supplied by either:
   - [WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter), or
-  - Novamira with the compatible bundled `WP\MCP\Core\McpAdapter`
+  - Novamira with its compatible scoped bundled MCP Adapter
 
 WordPress cannot express an OR relationship in `Requires Plugins`. The plugin declares MainWP as a dependency and checks the adapter provider at runtime. If no compatible provider is active, MCP exposure remains inactive and administrators receive an actionable notice rather than a fatal error.
 
@@ -232,7 +232,7 @@ Compatible data-only changes can regenerate the committed contract. Changes to p
 composer install
 composer test
 npm run build
-python tools/inspect-dist.py dist/mainwp-mcp-bridge-0.4.1.zip
+python tools/inspect-dist.py dist/mainwp-mcp-bridge-0.4.2.zip
 ```
 
 The release ZIP contains runtime PHP, the single production update dependency and its license, assets, the generated PHP contract, and end-user documentation. It excludes development dependencies, source archives, tests, CI configuration, and development tooling.
