@@ -83,23 +83,29 @@ final class Resources {
 		return $result;
 	}
 
-	/** @param array<string, mixed> $settings @return array<int, array<string, mixed>> */
-	private static function abilities( array $settings ): array {
-		$result  = array();
+	/** @param array<string, mixed> $settings @return \Generator<string, object> */
+	private static function visible( array $settings ): \Generator {
 		$primary = (string) $settings['ability_namespaces'][0];
 		foreach ( Tool_Factory::discover( $settings ) as $ability ) {
 			$tool = Tool_Factory::ability_name_to_tool_name( (string) $ability->get_name(), $primary );
-			if ( Policy::BLOCKED === Policy::decide( $settings, $tool ) ) {
-				continue;
+			if ( Policy::BLOCKED !== Policy::decide( $settings, $tool, false, $ability->get_name() ) ) {
+				yield $tool => $ability;
 			}
+		}
+	}
+
+	/** @param array<string, mixed> $settings @return array<int, array<string, mixed>> */
+	private static function abilities( array $settings ): array {
+		$result = array();
+		foreach ( self::visible( $settings ) as $tool => $ability ) {
 			$result[] = array(
 				'name'          => $ability->get_name(),
 				'tool_name'     => $tool,
 				'label'         => $ability->get_label(),
 				'description'   => $ability->get_description(),
 				'category'      => method_exists( $ability, 'get_category' ) ? $ability->get_category() : '',
-				'input_schema'  => $ability->get_input_schema(),
-				'output_schema' => $ability->get_output_schema(),
+				'input_schema'  => Tool_Factory::client_schema( $ability->get_input_schema() ),
+				'output_schema' => Tool_Factory::client_schema( $ability->get_output_schema() ),
 				'meta'          => $ability->get_meta(),
 			);
 		}
@@ -109,9 +115,10 @@ final class Resources {
 	/** @param array<string, mixed> $settings @return array<int, array<string, mixed>> */
 	private static function categories( array $settings ): array {
 		$slugs = array();
-		foreach ( self::abilities( $settings ) as $ability ) {
-			if ( ! empty( $ability['category'] ) ) {
-				$slugs[] = (string) $ability['category'];
+		foreach ( self::visible( $settings ) as $ability ) {
+			$slug = method_exists( $ability, 'get_category' ) ? (string) $ability->get_category() : '';
+			if ( '' !== $slug ) {
+				$slugs[] = $slug;
 			}
 		}
 		$slugs  = array_values( array_unique( $slugs ) );
@@ -130,7 +137,7 @@ final class Resources {
 	/** @param array<string, mixed> $settings @return array<string, mixed> */
 	private static function status( array $settings ): array {
 		$dependencies = Dependencies::status();
-		$abilities    = self::abilities( $settings );
+		$count        = iterator_count( self::visible( $settings ) );
 		$contract     = is_readable( MAINWP_MCP_BRIDGE_DIR . 'generated/upstream-contract.php' ) ? require MAINWP_MCP_BRIDGE_DIR . 'generated/upstream-contract.php' : array();
 		return array(
 			'connected'         => ! empty( $dependencies['ready'] ),
@@ -140,8 +147,8 @@ final class Resources {
 			'adapter_provider'  => $dependencies['adapter_provider'],
 			'adapter_version'   => $dependencies['adapter_version'],
 			'mainwp_version'    => $dependencies['mainwp_version'],
-			'abilities_count'   => count( $abilities ),
-			'tools_count'       => count( $abilities ),
+			'abilities_count'   => $count,
+			'tools_count'       => $count,
 			'safe_mode'         => (bool) $settings['safe_mode'],
 			'confirmation'      => (bool) $settings['require_confirmation'],
 			'upstream_contract' => $contract['upstream'] ?? array(),
@@ -157,7 +164,7 @@ final class Resources {
 				'name'        => $ability['tool_name'],
 				'ability'     => $ability['name'],
 				'description' => $ability['description'],
-				'destructive' => Policy::is_destructive( $annotations ),
+				'destructive' => Policy::is_destructive( $annotations ) || Policy::is_update_ability( $ability['name'] ),
 				'input'       => $ability['input_schema'],
 			);
 		}

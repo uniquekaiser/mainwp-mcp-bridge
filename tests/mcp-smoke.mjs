@@ -80,6 +80,12 @@ const resources = await rpc('resources/list');
 assert.deepEqual(resources.resources.map(resource => resource.uri).sort(), ['mainwp://abilities', 'mainwp://categories', 'mainwp://help', 'mainwp://status']);
 const status = await rpc('resources/read', { uri: 'mainwp://status' });
 assert.equal(status.contents[0].mimeType, 'application/json');
+const descriptions = await rpc('resources/read', { uri: 'mainwp://abilities' });
+const inventory = JSON.parse(descriptions.contents[0].text);
+assert.deepEqual(inventory.map(item => item.tool_name).sort(), tools.tools.map(tool => tool.name).sort());
+for (const item of inventory) {
+  assert.doesNotMatch(JSON.stringify([item.input_schema, item.output_schema]), /"(sanitize_callback|validate_callback|arg_options)"\s*:/);
+}
 
 const prompts = await rpc('prompts/list');
 assert.equal(prompts.prompts.length, 8);
@@ -88,6 +94,18 @@ assert.ok(prompt.messages[0].content.text.includes('maintenance'));
 
 const listSites = await rpc('tools/call', { name: 'list_sites_v1', arguments: {} });
 assert.equal(listSites.isError ?? false, false);
+
+// Opt in only on a disposable 6.5+ Dashboard configured in safe mode.
+if (process.env.MCP_TEST_UPDATE_PREVIEW === '1') {
+  assert.equal(JSON.parse(status.contents[0].text).safe_mode, true);
+  const payload = result => result.structuredContent ?? JSON.parse(result.content[0].text);
+  const preview = payload(await rpc('tools/call', { name: 'run_updates_v1', arguments: { dry_run: true } }));
+  assert.equal(preview.dry_run, true);
+  assert.ok(Array.isArray(preview.would_affect?.sites));
+  assert.equal(preview.count, preview.would_affect.summary.item_count);
+  const blocked = payload(await rpc('tools/call', { name: 'run_updates_v1', arguments: {} }));
+  assert.equal(blocked.error, 'SAFE_MODE_BLOCKED');
+}
 
 const anonymous = await post({ jsonrpc: '2.0', id: 999, method: 'tools/list', params: {} }, false);
 assert.ok([401, 403].includes(anonymous.status), `Anonymous request unexpectedly returned ${anonymous.status}`);

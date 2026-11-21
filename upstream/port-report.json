@@ -1,12 +1,25 @@
 {
   "format_version": 1,
-  "upstream_version": "1.3.0",
+  "upstream_version": "1.6.0",
   "compatibility": {
     "status": "incompatible",
     "change_kind": "critical_behavior",
     "changed": [
       "upstream",
+      "settings",
+      "abilities",
+      "prompts",
       "critical_behavior"
+    ],
+    "changed_files": [
+      "agent-bridge.ts",
+      "confirmation-responses.ts",
+      "confirmation.ts",
+      "policy.ts",
+      "tool-schema.ts",
+      "tools.ts",
+      "update-plan.ts",
+      "write-only.ts"
     ],
     "changed_symbols": {
       "old": {
@@ -59,8 +72,14 @@
         "policy.ts": [
           "classifyDestructive",
           "decidePolicy",
+          "declaresNullablePreviewToken",
           "declaresUsableBooleanParam",
-          "isToolAllowed"
+          "isDashboardGatedAbility",
+          "isToolAllowed",
+          "isUpdateAbility",
+          "pinnedConfirmationParams",
+          "requiresUsableFalseParam",
+          "resolveConfirmationParam"
         ],
         "tool-schema.ts": [
           "abilityToTool",
@@ -68,7 +87,10 @@
           "generateInstructions"
         ],
         "confirmation.ts": [
+          "capturePreviewToken",
           "clearPendingPreviews",
+          "getPendingPreviewCounts",
+          "getPreviewKey",
           "handleConfirmationFlow"
         ],
         "confirmation-responses.ts": [
@@ -78,6 +100,7 @@
           "buildDryRunNotSupportedResponse",
           "buildNoChangeResponse",
           "buildNoPreviewAvailableResponse",
+          "buildPreviewArgsMismatchResponse",
           "buildPreviewExpiredResponse",
           "buildPreviewRequiredResponse",
           "buildSafeModeBlockedResponse"
@@ -93,6 +116,23 @@
           "isNoOpError",
           "resetSessionData",
           "trackSessionData"
+        ],
+        "agent-bridge.ts": [
+          "agentOutcomeFields",
+          "approvalFields",
+          "approvalPendingText",
+          "clearAgentGrants",
+          "describeAgentResponse",
+          "getAgentGrant"
+        ],
+        "update-plan.ts": [
+          "buildUpdatePlanSummary",
+          "planSummaryFor",
+          "validateUpdatePlan",
+          "withUpdatePlanSummary"
+        ],
+        "write-only.ts": [
+          "createWriteOnlyRedactor"
         ]
       }
     },
@@ -107,10 +147,17 @@
   },
   "source": {
     "kind": "github-tag",
-    "input": "v1.3.0",
+    "input": "v1.6.0",
     "repository": "mainwp/mainwp-mcp",
-    "zip_sha256": "A953C0CFC88F20116D7EE30EE152E221F4E39AD128B3F3123DA9FC7A70E6495A"
+    "zip_sha256": "3D195862C4EB31EA2DDB467A0A045FED03BB48AC42A680B717C217BDF6ADECA7"
   },
-  "contract_sha256": "7DCCC1A6334AB099C243D43C8447C51740DD162DABB1DF8881B0DC555DE67369",
-  "accepted_critical_behavior": true
+  "candidate": {
+    "source_sha256": "236757737F8C733608DB19F090DD46A6D919F106E46ACEC46AE7F140746601EA",
+    "fixtures": 83,
+    "mainwp_fixtures": 81,
+    "schemas_sha256": "537CD406B74F0E5A5A6ABB3605ED98A016DC3460598EEDFB380D6FB7C5DB97BF",
+    "annotations_sha256": "DCF94793C59ED0B456BEDB7BD3BDAEBEB0D2A762ED10197D6D8A5FEC4DFDE245"
+  },
+  "contract_sha256": "8EA0D9ADF8CAE17FC57A6FDA8013671E480CC62600EA0FFAE59C5D3024953835",
+  "accepted_critical_behavior": false
 }

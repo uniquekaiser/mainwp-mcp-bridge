@@ -6,7 +6,7 @@ declare( strict_types=1 );
 require_once __DIR__ . '/fixtures/mcp-provider-stubs.php';
 
 define( 'MINUTE_IN_SECONDS', 60 );
-define( 'MAINWP_MCP_BRIDGE_VERSION', '0.4.2-test' );
+define( 'MAINWP_MCP_BRIDGE_VERSION', '0.5.0-test' );
 define( 'MAINWP_MCP_BRIDGE_FILE', dirname( __DIR__ ) . '/mainwp-mcp-plugin.php' );
 define( 'MAINWP_VERSION', '6.1.8' );
 

@@ -2,6 +2,15 @@
 
 All notable changes to MainWP MCP Bridge are documented here.
 
+## [0.5.0] - 2026-11-21
+
+- [NEW] Preview the six supported MainWP update operations in safe mode without making changes to child sites.
+- [SECURITY] Require a new preview if the approved update scope changes. Explicitly supplying an unchanged Dashboard default no longer invalidates approval.
+- [SECURITY] Keep delegated child-site writes that require separate Dashboard approval out of bridge discovery, help and execution.
+- [FIX] Preserve nested validation rules and valid UTF-8 in compact tool descriptions, and remove server-only schema fields from published resources.
+- [IMPROVE] Guide update planning around ignored updates and backup holds. Clarify when to use MainWP’s own connection and when to publish abilities through Novamira.
+- [DEV] Check the generated PHP contract for drift and report which upstream behavior files need review.
+
 ## [0.4.2] - 2026-09-02
 
 - [FIX] Restore dependency health and dedicated endpoint registration with Novamira 1.11.6+ and its scoped bundled MCP Adapter 0.6.1 runtime.
@@ -44,6 +53,7 @@ All notable changes to MainWP MCP Bridge are documented here.
 - [SECURITY] Require fail-closed destructive classification, safe mode, policy filtering, rate limiting, and one-time confirmation tokens.
 - [DEV] Add contract drift detection, automated compatibility checks, test workflows, and portable release packaging.
 
+[0.5.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.5.0
 [0.4.2]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.4.2
 [0.4.1]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.4.1
 [0.4.0]: https://github.com/uniquekaiser/mainwp-mcp-bridge/releases/tag/v0.4.0

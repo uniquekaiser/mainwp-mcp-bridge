@@ -7,9 +7,13 @@
 
 $status   = \MainWP\MCP\Bridge\Dependencies::status();
 $settings = \MainWP\MCP\Bridge\Settings::get();
-$tools    = \MainWP\MCP\Bridge\Tool_Factory::build( $settings );
+$context  = \MainWP\MCP\Bridge\Dependencies::preferred_adapter_context();
+if ( empty( $context['api_ok'] ) ) {
+	throw new RuntimeException( 'No compatible adapter available for this integration probe.' );
+}
+$tools    = \MainWP\MCP\Bridge\Tool_Factory::build( $settings, $context['component_namespace'] );
 $abilities = \MainWP\MCP\Bridge\Tool_Factory::discover( $settings );
-$adapter = \WP\MCP\Core\McpAdapter::instance();
+$adapter = $context['adapter_class']::instance();
 $server  = $adapter->get_server( 'mainwp' );
 $routes  = rest_get_server()->get_routes();
 $route   = isset( $routes['/mcp/mainwp'] );

@@ -4,7 +4,7 @@ Tags: mainwp, mcp, ai, automation, abilities-api
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.4.2
+Stable tag: 0.5.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -19,6 +19,8 @@ MainWP MCP Bridge can publish MainWP abilities through an already-configured Nov
 Dedicated mode turns MainWP's live WordPress Abilities into first-class MCP tools; existing-server mode publishes them through the adapter's generic discovery-and-execution interface. MainWP remains responsible for site-management operations, while the bridge supplies exposure and policy controls.
 
 Existing-server mode avoids a second AI-client MCP configuration. Dedicated mode adds direct tool names, cross-request confirmation tokens, eight workflow prompts, and four static resources. Both modes include dynamic MainWP Ability discovery, fail-closed policy, safe mode, underlying permissions, and per-user rate limiting.
+
+MainWP Dashboard 6.5 also includes its own remote MCP server. You do not need the bridge solely to use MainWP's native OAuth connection. Use this plugin for an existing WordPress MCP Adapter or Novamira connection, or for the dedicated bridge workflow. MainWP's native access and approval settings apply only to its own server.
 
 Allowed and blocked tools are populated from live discovery and shown as multi-select controls instead of free-form text fields.
 
@@ -61,6 +63,14 @@ MCP Adapter 0.5 does not expose them. Use `get_site_v1` and `mainwp://help`.
 Version 0.2.0 and later check public GitHub Releases through WordPress's normal update system. Only the versioned MainWP MCP Bridge distribution ZIP is accepted. No GitHub token is required or stored.
 
 == Changelog ==
+
+= 0.5.0 =
+* [NEW] Preview the six supported MainWP update operations in safe mode without making changes to child sites.
+* [SECURITY] Require a new preview if the approved update scope changes. Explicitly supplying an unchanged Dashboard default no longer invalidates approval.
+* [SECURITY] Keep delegated child-site writes that require separate Dashboard approval out of bridge discovery, help and execution.
+* [FIX] Preserve nested validation rules and valid UTF-8 in compact tool descriptions, and remove server-only schema fields from published resources.
+* [IMPROVE] Guide update planning around ignored updates and backup holds. Clarify when to use MainWP’s own connection and when to publish abilities through Novamira.
+* [DEV] Check the generated PHP contract for drift and report which upstream behavior files need review.
 
 = 0.4.2 =
 * [FIX] Restore dependency health and dedicated endpoint registration with Novamira 1.11.6+ and its scoped bundled MCP Adapter 0.6.1 runtime.

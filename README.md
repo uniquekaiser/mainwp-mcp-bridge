@@ -22,6 +22,10 @@ MainWP MCP Bridge is free and open source. It exposes the live WordPress Abiliti
 
 ## Why use this plugin?
 
+**Do you need the bridge on MainWP Dashboard 6.5 or later?** If you just want to connect a supported AI app directly to MainWP, start with Dashboard's built-in **MainWP MCP** page. Its native remote endpoint (`/wp-json/mainwp-remote/v1/mcp`) handles its own OAuth, app permissions and approvals. It does not require this plugin or the WordPress MCP Adapter.
+
+Keep the bridge when you want MainWP inside an existing Novamira/WordPress MCP connection, or need the bridge's direct tools, Application Password authentication, workflow prompts and resources. These are independent access paths: blocking a bridge tool does not block it on MainWP's native endpoint, and native OAuth scopes and approvals do not govern bridge requests. Enable only the paths you intend to use.
+
 Novamira and WordPress MCP Adapter provide the MCP protocol, HTTP transport, authentication, and server framework. MainWP provides the site-management operations. This bridge connects those layers while letting each administrator choose the simplest useful exposure model.
 
 Benefits include:
@@ -114,7 +118,7 @@ WordPress normally checks for updates twice daily. Administrators can also use t
 
 Choose **Existing MCP server only** when Novamira or the standalone WordPress MCP Adapter is already connected to the AI client. The bridge marks the selected MainWP abilities as MCP-public during their normal WordPress registration. They appear through the provider's generic ability discovery and execution tools; `/wp-json/mcp/mainwp` is not registered and no second client entry is needed.
 
-Allow/block filters, safe mode, MainWP's native `confirm`/`dry_run` controls, underlying ability permissions, and the per-user rate limit remain enforced. The dedicated endpoint is still the better choice when an agent benefits from 62 direct tool definitions, one-time cross-request preview tokens, compact schemas, the eight workflow prompts, or the four bridge resources.
+Allow/block filters, safe mode, MainWP's native `confirm`/`dry_run` controls, underlying ability permissions, and the per-user rate limit remain enforced. Use the dedicated endpoint for direct tool names, one-time cross-request preview tokens, compact schemas, the eight workflow prompts, or the four bridge resources.
 
 ## Dedicated MCP client configuration
 
@@ -153,12 +157,14 @@ The generated contract records expected schemas and behavior for testing and dri
 
 ## Safety model
 
-Only an explicit `annotations.destructive === false` is treated as non-destructive. Missing or malformed annotations fail closed.
+Only an explicit `annotations.destructive === false` is treated as non-destructive. Missing or malformed annotations fail closed. The six core update operations are always classified as destructive, including on older Dashboard versions. Safe mode is not a read-only permission: an ability marked non-destructive may still write. Use an explicit tool allowlist when the client should only read.
+
+The bridge does not expose the five delegated child-site write operations introduced in the MCP 1.6 fixture. They depend on a separate Dashboard approval path. A bridge allowlist cannot override that restriction; it does not change the native Dashboard.
 
 Policy order is fixed:
 
 1. Apply the blocked-tools and allowlist policy.
-2. Block destructive tools when safe mode is active.
+2. In safe mode, block destructive execution. For the six core update tools only, a plain boolean `dry_run: true` is allowed when the live schema supports both preview and confirmation. Do not include confirmation flags or tokens. Older update implementations without preview support stay blocked.
 3. Require the configured confirmation workflow.
 4. Delegate execution to the live MainWP ability.
 
@@ -170,7 +176,7 @@ For destructive tools that declare confirmation support:
 
 Tokens persist across HTTP requests in WordPress transients. Each token is bound to the authenticated user, WordPress site, tool, and canonical non-control arguments. Tokens are single-use, expire after five minutes, reject replay and argument swapping, and are capped at 100 pending tokens per user.
 
-Stable workflow result codes include `SAFE_MODE_BLOCKED`, `CONFIRMATION_REQUIRED`, `PREVIEW_REQUIRED`, `PREVIEW_EXPIRED`, `CONFIRMATION_UNSUPPORTED`, `DRY_RUN_NOT_SUPPORTED`, `CONFLICTING_PARAMETERS`, and `NO_CHANGE`.
+Stable workflow result codes include `SAFE_MODE_BLOCKED`, `CONFIRMATION_REQUIRED`, `PREVIEW_REQUIRED`, `PREVIEW_EXPIRED`, `PREVIEW_ARGS_MISMATCH`, `CONFIRMATION_UNSUPPORTED`, `DRY_RUN_NOT_SUPPORTED`, `CONFLICTING_PARAMETERS`, and `NO_CHANGE`. A scope change invalidates the preview. For the six core update tools, explicitly supplying a declared default is equivalent to omitting it; changing site order, item selection, or the backup override is not.
 
 ## Prompts and resources
 
@@ -232,7 +238,7 @@ Compatible data-only changes can regenerate the committed contract. Changes to p
 composer install
 composer test
 npm run build
-python tools/inspect-dist.py dist/mainwp-mcp-bridge-0.4.2.zip
+python tools/inspect-dist.py dist/mainwp-mcp-bridge-0.5.0.zip
 ```
 
 The release ZIP contains runtime PHP, the single production update dependency and its license, assets, the generated PHP contract, and end-user documentation. It excludes development dependencies, source archives, tests, CI configuration, and development tooling.

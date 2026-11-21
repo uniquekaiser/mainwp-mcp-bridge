@@ -41,6 +41,16 @@ If the change cannot be represented safely through live WordPress Abilities, sto
 
 The 1.3.0 upstream change adds interactive first-run credential setup and degraded remote-connection recovery to the standalone Node server. Those connection concerns do not apply to this bridge because MainWP Ability discovery and execution are local and in-process, and remote clients authenticate to WordPress itself. The reviewed naming and policy changes only reserve the Node setup-tool names and widen TypeScript policy input types; they do not change the bridge's MainWP tool mapping, safety precedence, confirmation protocol, or no-op contract. The 1.3.0 fingerprint is therefore accepted as an intentional, tested contract baseline without porting Node credential storage or setup tools into WordPress.
 
+### Dashboard 6.5 / MCP v1.6.0 review (November 21, 2026)
+
+Dashboard 6.5 and the published [Node MCP v1.6.0](https://github.com/mainwp/mainwp-mcp/releases/tag/v1.6.0) are separate baselines. The released Node fixture has 83 entries, 81 in `mainwp/`; a clean Dashboard 6.5 installation registered 112 in that namespace. Optional extensions can change that number. Never use the fixture as a runtime allowlist.
+
+The bridge now covers the six core update previews, top-level declared defaults for binding those previews, scope-change invalidation, and shared-server refusal of an unconfirmable destructive operation. It intentionally rejects mixed preview/confirmation controls in safe mode. Native Dashboard OAuth and approval settings are separate from both adapter modes.
+
+The accepted Node parity baseline remains 1.3.0. The candidate report for v1.6.0 is **not** an acceptance: extension-specific pinned confirmation channels, upstream preview-token forwarding, write-only input/result redaction and delegated agent operations require a separate review before declaring parity. Do not route a privileged delegated operation around bridge confirmation. Native Dashboard 6.5 update handlers do not require upstream preview tokens. The 664 upstream tests cited in the old manifest are historical v1.1.0 evidence, not a test run for this candidate.
+
+Local integration coverage: WordPress 7.1.3 / Dashboard 6.5 with standalone MCP Adapter 0.7.2 and, separately, Novamira 1.12.9's bundled adapter 0.6.1. The minimum stack was WordPress 6.9 / Dashboard 6.0 / MCP Adapter 0.5.0. Tests used disposable installations with no managed child sites; they verify bridge behavior, not updates to a real child.
+
 ## 4. Required verification
 
 - PHP syntax on PHP 7.4+.

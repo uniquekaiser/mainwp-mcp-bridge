@@ -26,7 +26,7 @@ final class Tool_Factory {
 		foreach ( self::discover( $settings ) as $ability ) {
 			$name      = $ability->get_name();
 			$tool_name = self::ability_name_to_tool_name( $name, (string) $settings['ability_namespaces'][0] );
-			if ( Policy::BLOCKED === Policy::decide( $settings, $tool_name ) ) {
+			if ( Policy::BLOCKED === Policy::decide( $settings, $tool_name, false, $name ) ) {
 				continue;
 			}
 
@@ -86,11 +86,12 @@ final class Tool_Factory {
 	private static function from_ability( $ability, string $tool_name, array $settings, string $component_namespace ) {
 		$meta        = is_array( $ability->get_meta() ) ? $ability->get_meta() : array();
 		$annotations = isset( $meta['annotations'] ) && is_array( $meta['annotations'] ) ? $meta['annotations'] : array();
-		$schema      = self::input_schema( $ability->get_input_schema() );
-		$raw_props   = isset( $ability->get_input_schema()['properties'] ) ? $ability->get_input_schema()['properties'] : null;
+		$input       = $ability->get_input_schema();
+		$schema      = self::input_schema( $input );
+		$raw_props   = $input['properties'] ?? null;
 		$has_confirm = Policy::declares_usable_boolean( $raw_props, 'confirm' );
 		$has_dry_run = Policy::declares_usable_boolean( $raw_props, 'dry_run' );
-		$destructive = Policy::is_destructive( $annotations );
+		$destructive = Policy::is_destructive( $annotations ) || Policy::is_update_ability( $ability->get_name() );
 
 		if ( $destructive && $has_confirm ) {
 			$schema['properties']['user_confirmed']     = array(
@@ -152,17 +153,16 @@ final class Tool_Factory {
 		$args       = is_array( $arguments ) ? $arguments : array();
 		$ability_id = (string) $ability->get_name();
 		$user_id    = get_current_user_id();
-		$rate       = Rate_Limiter::consume( $user_id, (int) $settings['rate_limit_per_minute'] );
-		if ( is_wp_error( $rate ) ) {
-			return $rate;
-		}
-
-		$decision = Policy::decide( $settings, $tool_name, $destructive );
+		$decision   = Policy::execution_decision( $settings, $tool_name, $ability_id, $destructive, $args, $ability->get_input_schema()['properties'] ?? null );
 		if ( Policy::BLOCKED === $decision ) {
 			return new \WP_Error( 'mainwp_mcp_tool_blocked', 'Tool is blocked by bridge policy.', array( 'status' => 403 ) );
 		}
 		if ( Policy::SAFE_MODE_BLOCKED === $decision ) {
 			return Responses::safe_mode_blocked( $tool_name, $ability_id );
+		}
+		$rate = Rate_Limiter::consume( $user_id, (int) $settings['rate_limit_per_minute'] );
+		if ( is_wp_error( $rate ) ) {
+			return $rate;
 		}
 
 		$effective = $args;
@@ -244,7 +244,7 @@ final class Tool_Factory {
 					return array( 'response' => $preview );
 				}
 			}
-			$token = Confirmation_Store::issue( get_current_user_id(), $tool_name, $args );
+			$token = Confirmation_Store::issue( get_current_user_id(), $ability_id, self::binding_args( $ability_id, $args, $properties ) );
 			return array( 'response' => Responses::confirmation_required( $tool_name, $ability_id, $preview, $token, $has_dry_run ) );
 		}
 
@@ -253,10 +253,13 @@ final class Tool_Factory {
 			if ( '' === $token ) {
 				return array( 'response' => Responses::preview_required( $tool_name, $ability_id, 'A confirmation_token is required.' ) );
 			}
-			$valid = Confirmation_Store::validate( $token, get_current_user_id(), $tool_name, $args );
+			$valid = Confirmation_Store::validate( $token, get_current_user_id(), $ability_id, self::binding_args( $ability_id, $args, $properties ) );
 			if ( is_wp_error( $valid ) ) {
 				if ( 'PREVIEW_EXPIRED' === $valid->get_error_code() ) {
 					return array( 'response' => Responses::preview_expired( $tool_name, $ability_id ) );
+				}
+				if ( 'PREVIEW_ARGS_MISMATCH' === $valid->get_error_code() ) {
+					return array( 'response' => Responses::preview_args_mismatch( $tool_name, $ability_id ) );
 				}
 				return array( 'response' => Responses::preview_required( $tool_name, $ability_id, $valid->get_error_message() ) );
 			}
@@ -269,6 +272,18 @@ final class Tool_Factory {
 		}
 
 		return array( 'response' => Responses::preview_required( $tool_name, $ability_id, 'No confirmation parameters were supplied.' ) );
+	}
+
+	/** @param array<string, mixed> $args @param mixed $properties @return array<string, mixed> */
+	private static function binding_args( string $ability, array $args, $properties ): array {
+		if ( Policy::is_update_ability( $ability ) && is_array( $properties ) ) {
+			foreach ( $properties as $name => $schema ) {
+				if ( ! array_key_exists( $name, $args ) && is_array( $schema ) && array_key_exists( 'default', $schema ) ) {
+					$args[ $name ] = $schema['default'];
+				}
+			}
+		}
+		return $args;
 	}
 
 	/** @param \WP_Error $error @param array<string, mixed> $annotations @return array<string, mixed>|null */
@@ -298,62 +313,75 @@ final class Tool_Factory {
 
 	/** @param mixed $raw @return array<string, mixed> */
 	private static function input_schema( $raw ): array {
-		$raw = is_array( $raw ) ? $raw : array();
-		if ( function_exists( 'wp_prepare_json_schema_for_client' ) ) {
-			$prepared = wp_prepare_json_schema_for_client( $raw );
-			if ( is_array( $prepared ) ) {
-				$raw = $prepared;
-			}
-		}
+		$raw = self::client_schema( $raw );
 
 		$properties = isset( $raw['properties'] ) && is_array( $raw['properties'] ) ? $raw['properties'] : array();
 		$clean      = array();
 		foreach ( $properties as $name => $property ) {
+			if ( is_bool( $property ) ) {
+				$clean[ $name ] = $property;
+				continue;
+			}
 			$property = is_array( $property ) ? $property : array();
 			if ( ! isset( $property['description'] ) || ! is_string( $property['description'] ) || '' === trim( $property['description'] ) ) {
 				$property['description'] = self::parameter_description( (string) $name );
 			}
 			$clean[ (string) $name ] = $property;
 		}
-		$required = isset( $raw['required'] ) && is_array( $raw['required'] ) ? array_values( array_filter( $raw['required'], 'is_string' ) ) : array();
-		return array(
-			'type'       => 'object',
-			'properties' => $clean,
-			'required'   => $required,
-		);
+		$required          = isset( $raw['required'] ) && is_array( $raw['required'] ) ? array_values( array_filter( $raw['required'], 'is_string' ) ) : array();
+		$raw['type']       = 'object';
+		$raw['properties'] = $clean;
+		$raw['required']   = $required;
+		return $raw;
+	}
+
+	/** @param mixed $raw @return array<string, mixed> */
+	public static function client_schema( $raw ): array {
+		if ( ! is_array( $raw ) || ! $raw ) {
+			return array();
+		}
+		$prepared = function_exists( 'wp_prepare_json_schema_for_client' ) ? wp_prepare_json_schema_for_client( $raw ) : $raw;
+		return self::schema_node( $prepared, $raw, false );
 	}
 
 	/** @param array<string, mixed> $schema @return array<string, mixed> */
 	private static function compress_schema( array $schema ): array {
-		if ( ! isset( $schema['properties'] ) || ! is_array( $schema['properties'] ) ) {
-			return $schema;
+		return self::schema_node( $schema, $schema, true );
+	}
+
+	/**
+	 * Visit schema nodes only: never interpret property names or literal defaults as keywords.
+	 * Keep the pre-7.1 fallback client-safe and restore the MCP keywords absent from WP's draft-04 profile.
+	 *
+	 * @param array<mixed> $schema
+	 * @param array<mixed> $raw
+	 * @return array<mixed>
+	 */
+	private static function schema_node( array $schema, array $raw, bool $compact ): array {
+		$keywords = array( '$schema', '$ref', 'id', 'title', 'description', 'default', 'enum', 'type', 'format', 'required', 'properties', 'patternProperties', 'definitions', 'items', 'additionalItems', 'additionalProperties', 'allOf', 'anyOf', 'oneOf', 'not', 'dependencies', 'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf', 'minItems', 'maxItems', 'uniqueItems', 'minProperties', 'maxProperties', 'minLength', 'maxLength', 'pattern' );
+		$schema   = array_intersect_key( $schema, array_flip( $keywords ) ) + array_intersect_key( $raw, array_flip( array( 'const', 'writeOnly', 'readOnly' ) ) );
+		if ( $compact && isset( $schema['description'] ) && is_string( $schema['description'] ) ) {
+			$schema['description'] = self::truncate_description( $schema['description'] );
 		}
-		$critical = array( 'type', 'enum', 'default', 'minimum', 'maximum', 'format', 'required', 'minItems', 'maxItems', 'minLength', 'maxLength', 'pattern' );
-		foreach ( $schema['properties'] as $name => $property ) {
-			if ( ! is_array( $property ) ) {
-				$schema['properties'][ $name ] = array();
+		if ( isset( $schema['required'] ) && ! is_array( $schema['required'] ) ) {
+			unset( $schema['required'] );
+		}
+		foreach ( array( 'properties', 'patternProperties', 'definitions', 'dependencies', 'allOf', 'anyOf', 'oneOf', 'items', 'additionalItems', 'additionalProperties', 'not' ) as $key ) {
+			if ( ! isset( $schema[ $key ] ) || ! is_array( $schema[ $key ] ) ) {
 				continue;
 			}
-			$compressed = array();
-			foreach ( $critical as $field ) {
-				if ( array_key_exists( $field, $property ) ) {
-					$compressed[ $field ] = $property[ $field ];
+			if ( in_array( $key, array( 'additionalItems', 'additionalProperties', 'not' ), true ) || ( 'items' === $key && ! isset( $schema[ $key ][0] ) ) ) {
+				$schema[ $key ] = self::schema_node( $schema[ $key ], $raw[ $key ] ?? array(), $compact );
+				continue;
+			}
+			foreach ( $schema[ $key ] as $name => $child ) {
+				if ( is_array( $child ) && ! ( 'dependencies' === $key && ( ! $child || isset( $child[0] ) ) ) ) {
+					if ( 'properties' === $key && ! isset( $raw['required'] ) && true === ( $child['required'] ?? false ) ) {
+						$schema['required'][] = (string) $name;
+					}
+					$schema[ $key ][ $name ] = self::schema_node( $child, $raw[ $key ][ $name ] ?? array(), $compact );
 				}
 			}
-			if ( isset( $property['description'] ) && is_string( $property['description'] ) ) {
-				$compressed['description'] = self::truncate_description( $property['description'] );
-			}
-			if ( isset( $property['items'] ) && is_array( $property['items'] ) ) {
-				$compressed['items'] = isset( $property['items']['properties'] ) ? self::compress_schema( $property['items'] ) : $property['items'];
-			}
-			if ( isset( $property['properties'] ) && is_array( $property['properties'] ) ) {
-				$nested                   = self::compress_schema( $property );
-				$compressed['properties'] = $nested['properties'];
-				if ( isset( $nested['required'] ) ) {
-					$compressed['required'] = $nested['required'];
-				}
-			}
-			$schema['properties'][ $name ] = $compressed;
 		}
 		return $schema;
 	}
@@ -416,12 +444,20 @@ final class Tool_Factory {
 		if ( preg_match( '/^[^.!?]+[.!?](?:\s|$)/', $description, $match ) && strlen( trim( $match[0] ) ) <= 65 ) {
 			return trim( $match[0] );
 		}
-		return substr( $description, 0, 57 ) . '...';
+		return self::utf8_prefix( $description, 57 ) . '...';
 	}
 
 	private static function bounded_text( string $value, int $limit ): string {
 		$value = preg_replace( '/[\x00-\x1F\x7F]+/u', ' ', wp_strip_all_tags( $value ) );
 		$value = preg_replace( '/\s+/u', ' ', (string) $value );
-		return substr( trim( (string) $value ), 0, $limit );
+		return self::utf8_prefix( trim( (string) $value ), $limit );
+	}
+
+	private static function utf8_prefix( string $value, int $limit ): string {
+		$prefix = substr( $value, 0, $limit );
+		while ( '' !== $prefix && 1 !== preg_match( '//u', $prefix ) ) {
+			$prefix = substr( $prefix, 0, -1 );
+		}
+		return $prefix;
 	}
 }

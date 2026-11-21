@@ -119,6 +119,19 @@ final class Responses {
 	}
 
 	/** @return array<string, mixed> */
+	public static function preview_args_mismatch( string $tool, string $ability ): array {
+		return array(
+			'error'       => 'PREVIEW_ARGS_MISMATCH',
+			'next_action' => 'request_new_preview',
+			'message'     => 'The arguments changed after the preview. Request a new preview and approval.',
+			'details'     => array(
+				'tool'    => $tool,
+				'ability' => $ability,
+			),
+		);
+	}
+
+	/** @return array<string, mixed> */
 	public static function no_change( string $tool, string $ability, string $code, string $reason ): array {
 		return array(
 			'status'  => 'NO_CHANGE',

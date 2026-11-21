@@ -24,7 +24,7 @@ final class Ability_Exposure {
 
 		$primary   = isset( $settings['ability_namespaces'][0] ) ? (string) $settings['ability_namespaces'][0] : 'mainwp';
 		$tool_name = Tool_Factory::ability_name_to_tool_name( $ability_name, $primary );
-		$is_public = Policy::BLOCKED !== Policy::decide( $settings, $tool_name );
+		$is_public = Policy::BLOCKED !== Policy::decide( $settings, $tool_name, false, $ability_name );
 		$meta      = isset( $args['meta'] ) && is_array( $args['meta'] ) ? $args['meta'] : array();
 		$mcp       = isset( $meta['mcp'] ) && is_array( $meta['mcp'] ) ? $meta['mcp'] : array();
 
@@ -72,7 +72,10 @@ final class Ability_Exposure {
 		$meta        = is_array( $ability->get_meta() ) ? $ability->get_meta() : array();
 		$annotations = isset( $meta['annotations'] ) && is_array( $meta['annotations'] ) ? $meta['annotations'] : array();
 		$destructive = Policy::is_destructive( $annotations );
-		$decision    = Policy::decide( $settings, $exposed, $destructive );
+		$parameters  = isset( $args['parameters'] ) && is_array( $args['parameters'] ) ? $args['parameters'] : array();
+		$schema      = $ability->get_input_schema();
+		$properties  = $schema['properties'] ?? null;
+		$decision    = Policy::execution_decision( $settings, $exposed, $ability_name, $destructive, $parameters, $properties );
 
 		if ( Policy::BLOCKED === $decision ) {
 			return new \WP_Error( 'mainwp_mcp_tool_blocked', 'Tool is blocked by bridge policy.', array( 'status' => 403 ) );
@@ -82,9 +85,6 @@ final class Ability_Exposure {
 		}
 
 		if ( Policy::NEEDS_CONFIRMATION === $decision ) {
-			$parameters  = isset( $args['parameters'] ) && is_array( $args['parameters'] ) ? $args['parameters'] : array();
-			$schema      = $ability->get_input_schema();
-			$properties  = is_array( $schema ) && isset( $schema['properties'] ) ? $schema['properties'] : null;
 			$has_confirm = Policy::declares_usable_boolean( $properties, 'confirm' );
 			$has_dry_run = Policy::declares_usable_boolean( $properties, 'dry_run' );
 			$confirmed   = true === ( $parameters['confirm'] ?? false );
@@ -96,7 +96,7 @@ final class Ability_Exposure {
 			if ( $dry_run && ! $has_dry_run ) {
 				return new \WP_Error( 'DRY_RUN_NOT_SUPPORTED', 'DRY_RUN_NOT_SUPPORTED: This MainWP ability does not support dry_run.' );
 			}
-			if ( ! $dry_run && ! $has_confirm ) {
+			if ( ! $has_confirm ) {
 				return new \WP_Error( 'CONFIRMATION_UNSUPPORTED', 'CONFIRMATION_UNSUPPORTED: This destructive MainWP ability cannot be safely invoked through the shared server.' );
 			}
 			if ( ! $dry_run && ! $confirmed ) {

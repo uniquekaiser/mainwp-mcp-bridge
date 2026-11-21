@@ -74,7 +74,7 @@ final class Confirmation_Store {
 		$data  = get_transient( self::token_key( $token ) );
 
 		if ( ! is_array( $data ) ) {
-			if ( is_array( $item ) && (int) ( $item['created'] ?? 0 ) + self::TTL < time() ) {
+			if ( is_array( $item ) && (int) ( $item['created'] ?? 0 ) + self::TTL <= time() ) {
 				unset( $index[ $token ] );
 				set_transient( self::index_key( $user_id ), $index, 2 * self::TTL );
 				return new \WP_Error( 'PREVIEW_EXPIRED', 'Preview has expired. Please request a new preview.' );
@@ -82,17 +82,21 @@ final class Confirmation_Store {
 			return new \WP_Error( 'PREVIEW_REQUIRED', 'No valid preview was found for this confirmation token.' );
 		}
 
-		if ( (int) ( $data['created'] ?? 0 ) + self::TTL < time() ) {
+		if ( (int) ( $data['user_id'] ?? 0 ) !== $user_id
+			|| ! hash_equals( self::site_hash(), (string) ( $data['site_hash'] ?? '' ) )
+			|| ! hash_equals( $tool_name, (string) ( $data['tool'] ?? '' ) ) ) {
+			return new \WP_Error( 'PREVIEW_REQUIRED', 'No valid preview was found for this confirmation token.' );
+		}
+		if ( (int) ( $data['created'] ?? 0 ) + self::TTL <= time() ) {
 			self::consume( $token, $user_id );
 			return new \WP_Error( 'PREVIEW_EXPIRED', 'Preview has expired. Please request a new preview.' );
 		}
 
-		$valid = (int) ( $data['user_id'] ?? 0 ) === $user_id
-			&& hash_equals( self::site_hash(), (string) ( $data['site_hash'] ?? '' ) )
-			&& hash_equals( $tool_name, (string) ( $data['tool'] ?? '' ) )
-			&& hash_equals( self::arguments_hash( $arguments ), (string) ( $data['arguments_hash'] ?? '' ) );
-
-		return $valid ? true : new \WP_Error( 'PREVIEW_REQUIRED', 'The confirmation token does not match this user, site, tool, or arguments.' );
+		if ( ! hash_equals( self::arguments_hash( $arguments ), (string) ( $data['arguments_hash'] ?? '' ) ) ) {
+			self::consume( $token, $user_id );
+			return new \WP_Error( 'PREVIEW_ARGS_MISMATCH', 'Arguments changed after the preview. Request a new preview.' );
+		}
+		return true;
 	}
 
 	public static function consume( string $token, int $user_id ): void {

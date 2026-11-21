@@ -39,7 +39,7 @@ final class Admin {
 		$tool_count     = 0;
 		foreach ( $abilities as $ability ) {
 			$name = Tool_Factory::ability_name_to_tool_name( (string) $ability->get_name(), (string) $settings['ability_namespaces'][0] );
-			if ( Policy::BLOCKED !== Policy::decide( $settings, $name ) ) {
+			if ( Policy::BLOCKED !== Policy::decide( $settings, $name, false, $ability->get_name() ) ) {
 				++$tool_count;
 			}
 		}
@@ -114,7 +114,7 @@ final class Admin {
 					<table class="form-table" role="presentation"><tbody>
 						<?php self::checkbox_row( 'enabled', 'Enable MainWP MCP exposure', (bool) $settings['enabled'] ); ?>
 						<tr><th><label for="mmb-exposure-mode"><?php esc_html_e( 'Exposure mode', 'mainwp-mcp-bridge' ); ?></label></th><td><select id="mmb-exposure-mode" name="<?php echo esc_attr( Settings::OPTION ); ?>[exposure_mode]"><option value="existing" <?php selected( $settings['exposure_mode'], Settings::EXPOSURE_EXISTING ); ?>><?php esc_html_e( 'Existing MCP server only', 'mainwp-mcp-bridge' ); ?></option><option value="dedicated" <?php selected( $settings['exposure_mode'], Settings::EXPOSURE_DEDICATED ); ?>><?php esc_html_e( 'Dedicated MainWP server only', 'mainwp-mcp-bridge' ); ?></option><option value="both" <?php selected( $settings['exposure_mode'], Settings::EXPOSURE_BOTH ); ?>><?php esc_html_e( 'Existing and dedicated servers', 'mainwp-mcp-bridge' ); ?></option></select><p class="description"><?php esc_html_e( 'Existing-server mode avoids a second AI-client connection. Dedicated mode provides direct tools, full preview tokens, prompts, and resources.', 'mainwp-mcp-bridge' ); ?></p></td></tr>
-						<?php self::checkbox_row( 'safe_mode', 'Safe mode (block every destructive tool)', (bool) $settings['safe_mode'] ); ?>
+						<?php self::checkbox_row( 'safe_mode', 'Safe mode (block destructive execution; allow plain previews on supported MainWP update tools)', (bool) $settings['safe_mode'] ); ?>
 						<?php self::checkbox_row( 'require_confirmation', 'Require confirmation for destructive tools', (bool) $settings['require_confirmation'] ); ?>
 						<tr><th><label for="mmb-schema">Schema verbosity</label></th><td><select id="mmb-schema" name="<?php echo esc_attr( Settings::OPTION ); ?>[schema_verbosity]"><option value="standard" <?php selected( $settings['schema_verbosity'], 'standard' ); ?>>Standard</option><option value="compact" <?php selected( $settings['schema_verbosity'], 'compact' ); ?>>Compact</option></select></td></tr>
 						<?php self::text_row( 'ability_namespaces', 'Ability namespaces', implode( ', ', $settings['ability_namespaces'] ), 'Default: mainwp. The first namespace is primary and is omitted from exposed tool names.' ); ?>
@@ -179,7 +179,10 @@ final class Admin {
 			if ( ! is_object( $ability ) || ! method_exists( $ability, 'get_name' ) ) {
 				continue;
 			}
-			$name             = Tool_Factory::ability_name_to_tool_name( (string) $ability->get_name(), $primary );
+			$name = Tool_Factory::ability_name_to_tool_name( (string) $ability->get_name(), $primary );
+			if ( Policy::BLOCKED === Policy::decide( array(), $name, false, $ability->get_name() ) ) {
+				continue;
+			}
 			$label            = method_exists( $ability, 'get_label' ) ? trim( (string) $ability->get_label() ) : '';
 			$options[ $name ] = ( '' !== $label ? $label . ' - ' : '' ) . $name;
 		}
